@@ -3,7 +3,7 @@ import { useEffect } from 'preact/hooks';
 import type { AnswerValue } from '../../lib/attempt.ts';
 import { blankKind, type Question } from '../../lib/schema.ts';
 import { jumpToRef, refLabel, refSpeech } from '../../lib/nav.ts';
-import { attempt, initPractice, notice, ready, saveState, setAnswer, type PracticeConfig } from './store.ts';
+import { attempt, initPractice, useHydrated, notice, ready, saveState, setAnswer, type PracticeConfig } from './store.ts';
 import { Count, LineInput, RuledArea } from './inputs.tsx';
 
 interface Props extends PracticeConfig {
@@ -28,17 +28,20 @@ export function subLabel(q: Question): string {
 }
 
 export default function AnswerPanel(props: Props) {
+  const hydrated = useHydrated();
   useEffect(() => {
     initPractice(props);
   }, []);
-  const a = attempt.value;
+  const a = hydrated ? attempt.value : null;
+  const isReady = hydrated && ready.value;
+  const save = hydrated ? saveState.value : 'idle';
   const ids = a?.questionIds ?? props.questionIds;
   const visible = props.questions.filter((q) => ids.includes(q.id));
   const review = a?.mode === 'review';
 
   return (
     <div class="answers">
-      {notice.value && (
+      {hydrated && notice.value && (
         <p class="notice" role="status">
           {notice.value}
         </p>
@@ -55,12 +58,12 @@ export default function AnswerPanel(props: Props) {
             {g.group && <span class="q-group-text">{g.group}</span>}
           </h2>
           {g.items.map((q) => (
-            <QuestionBlock key={q.id} q={q} value={a?.answers[q.id]} disabled={!ready.value} />
+            <QuestionBlock key={q.id} q={q} value={a?.answers[q.id]} disabled={!isReady} />
           ))}
         </section>
       ))}
       <p class="save-state muted" aria-live="polite">
-        {saveState.value === 'saving' ? '保存中…' : saveState.value === 'saved' ? '入力は自動で保存されています' : saveState.value === 'error' ? '保存できませんでした。ブラウザの設定を確認してください' : '入力は自動で保存されます'}
+        {save === 'saving' ? '保存中…' : save === 'saved' ? '入力は自動で保存されています' : save === 'error' ? '保存できませんでした。ブラウザの設定を確認してください' : '入力は自動で保存されます'}
       </p>
     </div>
   );

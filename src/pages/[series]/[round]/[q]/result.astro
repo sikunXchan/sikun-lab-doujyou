@@ -11,7 +11,7 @@ import '../../../../styles/body-text.css';
 
 export async function getStaticPaths() {
   const problems = await loadProblems();
-  return problems.map((p) => ({ params: { round: p.round, q: p.q }, props: { problem: p } }));
+  return problems.map((p) => ({ params: { series: p.series, round: p.round, q: p.q }, props: { problem: p } }));
 }
 const { problem } = Astro.props as { problem: Problem };
 const figures: Record<string, string> = {};
@@ -23,7 +23,7 @@ const overview = problem.meta.overview
   : undefined;
 const short = `${problem.roundTitle} 問${problem.meta.number}`;
 ---
-<Base title={`採点 ${short} ${problem.meta.title}｜支援士 記述式演習`}>
+<Base title={`採点 ${short} ${problem.meta.title}（${problem.seriesTitle}）｜しくん道場`}>
   <div class="page result-page">
     <SiteHead current="history" />
     <h1 class="r-title">採点　{short}　{problem.meta.title}</h1>

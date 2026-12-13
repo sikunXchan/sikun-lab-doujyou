@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { fileURLToPath } from 'node:url';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { indexBody, validateAll, validateProblem, type ProblemFiles } from '../src/lib/validate.ts';
 
 const base = (): ProblemFiles => ({
-  dir: '01/q1',
+  dir: 'scenario/01/q1',
+  seriesFolder: 'scenario',
   roundFolder: '01',
   qFolder: 'q1',
   meta: { number: 1, title: 't', tags: ['認証'], minutes: 75, totalPoints: 10 },
@@ -20,7 +24,7 @@ const base = (): ProblemFiles => ({
 
 describe('問題データの検証', () => {
   it('同梱の問題データは誤りがない', () => {
-    const r = validateAll(fileURLToPath(new URL('../content/rounds', import.meta.url)));
+    const r = validateAll(fileURLToPath(new URL('../content/series', import.meta.url)));
     expect(r.errors).toEqual([]);
   });
   it('正しいデータは通る', () => {
@@ -87,5 +91,33 @@ describe('問題データの検証', () => {
       choices: [{ key: 'ア', text: 'a' }],
     };
     expect(validateProblem(p).errors.join()).toMatch(/answer「オ」が choices にない/);
+  });
+});
+
+describe('シリーズのフォルダ', () => {
+  const mk = (series: string) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'series-'));
+    const q = path.join(root, series, '01', 'q1');
+    fs.mkdirSync(path.join(q, 'figures'), { recursive: true });
+    const b = base();
+    fs.writeFileSync(path.join(root, series, 'series.yaml'), 'title: テスト\n');
+    fs.writeFileSync(path.join(root, series, '01', 'round.yaml'), 'number: 1\n');
+    fs.writeFileSync(path.join(q, 'meta.yaml'), JSON.stringify(b.meta));
+    fs.writeFileSync(path.join(q, 'questions.yaml'), JSON.stringify(b.questions));
+    fs.writeFileSync(path.join(q, 'body.mdx'), b.body);
+    fs.writeFileSync(path.join(q, 'figures', 'fig1.svg'), '<svg/>');
+    return root;
+  };
+  it('正しいシリーズは通る', () => {
+    expect(validateAll(mk('network')).errors).toEqual([]);
+  });
+  it('ページと重なる名前や大文字は使えない', () => {
+    expect(validateAll(mk('history')).errors.join()).toMatch(/シリーズのフォルダ名/);
+    expect(validateAll(mk('Net')).errors.join()).toMatch(/シリーズのフォルダ名/);
+  });
+  it('series.yaml がないと誤り', () => {
+    const root = mk('network');
+    fs.rmSync(path.join(root, 'network', 'series.yaml'));
+    expect(validateAll(root).errors.join()).toMatch(/series.yaml がない/);
   });
 });

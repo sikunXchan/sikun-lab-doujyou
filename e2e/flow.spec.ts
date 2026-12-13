@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test';
 // 一覧 → 演習 → 提出 → 自己採点 → 履歴 を通す
 test('一覧から解いて採点し，履歴に残る', async ({ page, isMobile }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: '問題一覧' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'しくん道場' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /セキュリティシナリオ/ })).toBeVisible();
   const row = page.locator('tbody tr').first();
   await expect(row).toContainText('未着手');
   await row.getByRole('link').click();
@@ -75,7 +76,7 @@ test('一覧から解いて採点し，履歴に残る', async ({ page, isMobile
 
 test('時間切れ後の入力は「時間外の解答あり」になる', async ({ page }) => {
   await page.clock.install();
-  await page.goto('/r/01/q1/');
+  await page.goto('/scenario/01/q1/');
   await page.waitForSelector('.controls .btn');
   await page.getByRole('button', { name: '開始' }).click();
   await page.clock.fastForward(76 * 60_000);
@@ -89,7 +90,7 @@ test('時間切れ後の入力は「時間外の解答あり」になる', async
 });
 
 test('×と△の小問だけを解き直す復習モード', async ({ page }) => {
-  await page.goto('/r/01/q1/');
+  await page.goto('/scenario/01/q1/');
   await page.waitForSelector('.controls .btn');
   if (await page.locator('[data-tab-button="answer"]').isVisible()) await page.locator('[data-tab-button="answer"]').click();
   await page.locator('#ans-2-2-a').fill('LSASS');

@@ -1,5 +1,6 @@
 // 演習画面の状態。ヘッダー（タイマー・提出）と解答欄は別の島なので，このモジュールの signal で共有する。
 import { signal } from '@preact/signals';
+import { useEffect, useState } from 'preact/hooks';
 import {
   createAttempt,
   elapsed,
@@ -30,6 +31,18 @@ let cfg: PracticeConfig | null = null;
 let initPromise: Promise<void> | null = null;
 let saveTimer: number | undefined;
 let dirty = false;
+
+/**
+ * 島の最初の描画（hydrate）を，サーバーで作ったHTMLと同じ状態でするためのもの。
+ * 先に別の島が読み込みを終えていると，hydrate 時点で ready=true になり，
+ * preact は HTML の disabled 属性を外さないまま「変化なし」と扱ってしまう。
+ * そこで hydrate では読み込み前の状態で描き，表示のあとに実際の状態を反映する。
+ */
+export function useHydrated(): boolean {
+  const [done, setDone] = useState(false);
+  useEffect(() => setDone(true), []);
+  return done;
+}
 
 export function config(): PracticeConfig {
   if (!cfg) throw new Error('initPractice が呼ばれていない');

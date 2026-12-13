@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
-import { metaSchema, questionSetSchema, roundSchema, type Meta, type QuestionSet } from './schema.ts';
+import { metaSchema, questionSetSchema, roundSchema, seriesSchema, type Meta, type QuestionSet } from './schema.ts';
 
 export interface BodyIndex {
   underlines: number[]; // 文書順
@@ -28,7 +28,8 @@ export function indexBody(mdx: string): BodyIndex {
 }
 
 export interface ProblemFiles {
-  dir: string; // 例 "01/q1"
+  dir: string; // 例 "scenario/01/q1"
+  seriesFolder: string; // "scenario"
   roundFolder: string; // "01"
   qFolder: string; // "q1"
   meta: unknown;
@@ -51,7 +52,7 @@ function zodMessages(prefix: string, error: { issues: { path: PropertyKey[]; mes
 export function validateProblem(p: ProblemFiles): ValidationResult & { meta?: Meta; set?: QuestionSet } {
   const errors: string[] = [];
   const warnings: string[] = [];
-  const at = (file: string) => `content/rounds/${p.dir}/${file}`;
+  const at = (file: string) => `content/series/${p.dir}/${file}`;
 
   const metaR = metaSchema.safeParse(p.meta);
   const setR = questionSetSchema.safeParse(p.questions);
@@ -157,54 +158,75 @@ export function validateProblem(p: ProblemFiles): ValidationResult & { meta?: Me
 
 const readYaml = (file: string) => YAML.parse(fs.readFileSync(file, 'utf8'));
 
-/** content/rounds 以下をすべて読む */
-export function readAllProblems(roundsDir: string): { problems: ProblemFiles[]; errors: string[] } {
+/** シリーズのフォルダ名。URLの1段目になるので，ほかのページと重ならない英小文字にする */
+export const SERIES_NAME = /^[a-z][a-z0-9-]*$/;
+const RESERVED = new Set(['history', 'r', '_astro']);
+
+/** content/series 以下をすべて読む */
+export function readAllProblems(seriesRoot: string): { problems: ProblemFiles[]; errors: string[] } {
   const problems: ProblemFiles[] = [];
   const errors: string[] = [];
-  if (!fs.existsSync(roundsDir)) return { problems, errors: [`${roundsDir} がない`] };
-  for (const roundFolder of fs.readdirSync(roundsDir).sort()) {
-    const roundPath = path.join(roundsDir, roundFolder);
-    if (!fs.statSync(roundPath).isDirectory()) continue;
-    const roundFile = path.join(roundPath, 'round.yaml');
-    if (!fs.existsSync(roundFile)) {
-      errors.push(`content/rounds/${roundFolder}/round.yaml がない`);
-      continue;
+  if (!fs.existsSync(seriesRoot)) return { problems, errors: [`${seriesRoot} がない`] };
+  const isDir = (p: string) => fs.statSync(p).isDirectory();
+  for (const seriesFolder of fs.readdirSync(seriesRoot).sort()) {
+    const seriesPath = path.join(seriesRoot, seriesFolder);
+    if (!isDir(seriesPath)) continue;
+    const sAt = `content/series/${seriesFolder}`;
+    if (!SERIES_NAME.test(seriesFolder) || RESERVED.has(seriesFolder))
+      errors.push(`${sAt}：シリーズのフォルダ名は英小文字・数字・ハイフンにする（history，r は使えない）`);
+    const seriesFile = path.join(seriesPath, 'series.yaml');
+    if (!fs.existsSync(seriesFile)) errors.push(`${sAt}/series.yaml がない`);
+    else {
+      const s = seriesSchema.safeParse(readYaml(seriesFile));
+      if (!s.success) errors.push(...zodMessages(`${sAt}/series.yaml`, s.error));
     }
-    const r = roundSchema.safeParse(readYaml(roundFile));
-    if (!r.success) errors.push(...zodMessages(`content/rounds/${roundFolder}/round.yaml`, r.error));
-    else if (r.data.number !== Number(roundFolder))
-      errors.push(`content/rounds/${roundFolder}/round.yaml：number: ${r.data.number} がフォルダ名と合わない`);
 
-    for (const qFolder of fs.readdirSync(roundPath).sort()) {
-      const qPath = path.join(roundPath, qFolder);
-      if (!fs.statSync(qPath).isDirectory()) continue;
-      const need = ['meta.yaml', 'questions.yaml', 'body.mdx'];
-      const missing = need.filter((f) => !fs.existsSync(path.join(qPath, f)));
-      if (missing.length) {
-        errors.push(`content/rounds/${roundFolder}/${qFolder}：${missing.join('，')} がない`);
+    for (const roundFolder of fs.readdirSync(seriesPath).sort()) {
+      const roundPath = path.join(seriesPath, roundFolder);
+      if (!isDir(roundPath)) continue;
+      const rAt = `${sAt}/${roundFolder}`;
+      if (!/^\d{2}$/.test(roundFolder)) errors.push(`${rAt}：回のフォルダ名は 01, 02 … にする`);
+      const roundFile = path.join(roundPath, 'round.yaml');
+      if (!fs.existsSync(roundFile)) {
+        errors.push(`${rAt}/round.yaml がない`);
         continue;
       }
-      const figDir = path.join(qPath, 'figures');
-      try {
-        problems.push({
-          dir: `${roundFolder}/${qFolder}`,
-          roundFolder,
-          qFolder,
-          meta: readYaml(path.join(qPath, 'meta.yaml')),
-          questions: readYaml(path.join(qPath, 'questions.yaml')),
-          body: fs.readFileSync(path.join(qPath, 'body.mdx'), 'utf8'),
-          figureFiles: fs.existsSync(figDir) ? fs.readdirSync(figDir) : [],
-        });
-      } catch (e) {
-        errors.push(`content/rounds/${roundFolder}/${qFolder}：YAMLを読めない（${(e as Error).message}）`);
+      const r = roundSchema.safeParse(readYaml(roundFile));
+      if (!r.success) errors.push(...zodMessages(`${rAt}/round.yaml`, r.error));
+      else if (r.data.number !== Number(roundFolder)) errors.push(`${rAt}/round.yaml：number: ${r.data.number} がフォルダ名と合わない`);
+
+      for (const qFolder of fs.readdirSync(roundPath).sort()) {
+        const qPath = path.join(roundPath, qFolder);
+        if (!isDir(qPath)) continue;
+        const need = ['meta.yaml', 'questions.yaml', 'body.mdx'];
+        const missing = need.filter((f) => !fs.existsSync(path.join(qPath, f)));
+        if (missing.length) {
+          errors.push(`${rAt}/${qFolder}：${missing.join('，')} がない`);
+          continue;
+        }
+        const figDir = path.join(qPath, 'figures');
+        try {
+          problems.push({
+            dir: `${seriesFolder}/${roundFolder}/${qFolder}`,
+            seriesFolder,
+            roundFolder,
+            qFolder,
+            meta: readYaml(path.join(qPath, 'meta.yaml')),
+            questions: readYaml(path.join(qPath, 'questions.yaml')),
+            body: fs.readFileSync(path.join(qPath, 'body.mdx'), 'utf8'),
+            figureFiles: fs.existsSync(figDir) ? fs.readdirSync(figDir) : [],
+          });
+        } catch (e) {
+          errors.push(`${rAt}/${qFolder}：YAMLを読めない（${(e as Error).message}）`);
+        }
       }
     }
   }
   return { problems, errors };
 }
 
-export function validateAll(roundsDir: string): ValidationResult {
-  const { problems, errors } = readAllProblems(roundsDir);
+export function validateAll(seriesRoot: string): ValidationResult {
+  const { problems, errors } = readAllProblems(seriesRoot);
   const warnings: string[] = [];
   for (const p of problems) {
     const r = validateProblem(p);

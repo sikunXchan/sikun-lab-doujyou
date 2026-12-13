@@ -7,6 +7,7 @@ import { makeBackup, mergeAttempts, parseBackup } from '../../lib/backup.ts';
 
 export interface ProblemInfo {
   id: string;
+  series: string; // シリーズ名
   label: string; // 第1回 問1
   title: string;
   tags: string[];
@@ -47,7 +48,7 @@ export default function HistoryApp(props: { problems: ProblemInfo[] }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `shienshi-drill-${stamp(now)}.json`;
+    a.download = `shikun-dojo-${stamp(now)}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -71,8 +72,9 @@ export default function HistoryApp(props: { problems: ProblemInfo[] }) {
 
   if (!list) return <p class="muted">読み込み中…</p>;
 
-  // タグ別の得点率（採点済みの小問だけを数える）
-  const tagStats = new Map<string, { raw: number; max: number; n: number }>();
+  // シリーズ×テーマ別の得点率（採点済みの小問だけを数える）
+  const tagStats = new Map<string, { series: string; tag: string; raw: number; max: number; n: number }>();
+  const manySeries = new Set(props.problems.map((p) => p.series)).size > 1;
   for (const a of list) {
     if (a.status !== 'submitted') continue;
     const p = byId.get(a.problemId);
@@ -88,8 +90,9 @@ export default function HistoryApp(props: { problems: ProblemInfo[] }) {
     }
     if (max === 0) continue;
     for (const t of p.tags) {
-      const cur = tagStats.get(t) ?? { raw: 0, max: 0, n: 0 };
-      tagStats.set(t, { raw: cur.raw + raw, max: cur.max + max, n: cur.n + 1 });
+      const key = `${p.series}\u0000${t}`;
+      const cur = tagStats.get(key) ?? { series: p.series, tag: t, raw: 0, max: 0, n: 0 };
+      tagStats.set(key, { ...cur, raw: cur.raw + raw, max: cur.max + max, n: cur.n + 1 });
     }
   }
 
@@ -123,7 +126,14 @@ export default function HistoryApp(props: { problems: ProblemInfo[] }) {
                   <tr key={a.id}>
                     <td class="num nowrap">{fmtDateTime(a.submittedAt ?? a.createdAt)}</td>
                     <td>
-                      {p ? `${p.label}　${p.title}` : a.problemId}
+                      {p ? (
+                        <>
+                          {manySeries && <span class="muted small">{p.series}　</span>}
+                          {p.label}　{p.title}
+                        </>
+                      ) : (
+                        a.problemId
+                      )}
                       {a.mode === 'review' && <span class="muted">（復習）</span>}
                     </td>
                     <td class="num">
@@ -175,6 +185,7 @@ export default function HistoryApp(props: { problems: ProblemInfo[] }) {
         <table class="grid tag-table">
           <thead>
             <tr>
+              {manySeries && <th scope="col">シリーズ</th>}
               <th scope="col">テーマ</th>
               <th scope="col" class="num">得点／配点</th>
               <th scope="col" class="num">得点率</th>
@@ -184,9 +195,10 @@ export default function HistoryApp(props: { problems: ProblemInfo[] }) {
           <tbody>
             {[...tagStats.entries()]
               .sort((x, y) => x[1].raw / x[1].max - y[1].raw / y[1].max)
-              .map(([t, v]) => (
-                <tr key={t}>
-                  <td>{t}</td>
+              .map(([k, v]) => (
+                <tr key={k}>
+                  {manySeries && <td>{v.series}</td>}
+                  <td>{v.tag}</td>
                   <td class="num">
                     {v.raw}／{v.max}
                   </td>

@@ -18,9 +18,15 @@ export interface TimerState {
   lastBeat: number | null; // 計測中の最後の生存確認（強制終了への備え）
 }
 
+/** シリーズ導入前の記録は "01/q1" の形。いまの "scenario/01/q1" に読み替える */
+export const LEGACY_SERIES = 'scenario';
+export function upgradeAttempt<T extends { problemId: string }>(a: T): T {
+  return /^\d{2}\/q\d+$/.test(a.problemId) ? { ...a, problemId: `${LEGACY_SERIES}/${a.problemId}` } : a;
+}
+
 export interface Attempt {
   id: string;
-  problemId: string; // "01/q1"
+  problemId: string; // "scenario/01/q1"
   mode: 'normal' | 'review';
   questionIds: string[]; // この受験で解く小問
   parentId?: string; // 復習モードの元になった受験

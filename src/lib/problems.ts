@@ -1,9 +1,11 @@
 // ビルド時に問題データをまとめて読む（ページから使う）
 import { getCollection } from 'astro:content';
-import type { Meta, Question, Round } from './schema.ts';
+import type { Meta, Question, Round, Series } from './schema.ts';
 
 export interface Problem {
-  id: string; // "01/q1"
+  id: string; // "scenario/01/q1"
+  series: string; // "scenario"
+  seriesTitle: string;
   round: string; // "01"
   q: string; // "q1"
   roundNumber: number;
@@ -13,27 +15,42 @@ export interface Problem {
   href: string;
 }
 
+export interface SeriesInfo extends Series {
+  id: string; // フォルダ名
+}
+
+export async function loadSeries(): Promise<SeriesInfo[]> {
+  return (await getCollection('series'))
+    .map((s) => ({ id: s.id, ...(s.data as Series) }))
+    .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+}
+
 export async function loadProblems(): Promise<Problem[]> {
+  const series = new Map((await loadSeries()).map((s, i) => [s.id, { ...s, rank: i }]));
   const rounds = new Map((await getCollection('rounds')).map((r) => [r.id, r.data as Round]));
   const sets = new Map((await getCollection('questionSets')).map((s) => [s.id, s.data.questions]));
   const metas = await getCollection('metas');
   const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   return metas
     .map((m) => {
-      const [round, q] = m.id.split('/');
-      const r = rounds.get(round);
+      const [seriesId, round, q] = m.id.split('/');
+      const r = rounds.get(`${seriesId}/${round}`);
       return {
         id: m.id,
+        series: seriesId,
+        seriesTitle: series.get(seriesId)?.title ?? seriesId,
+        seriesRank: series.get(seriesId)?.rank ?? 999,
         round,
         q,
         roundNumber: r?.number ?? Number(round),
         roundTitle: r?.title ?? `第${Number(round)}回`,
         meta: m.data,
         questions: sets.get(m.id) ?? [],
-        href: `${base}r/${round}/${q}/`,
+        href: `${base}${seriesId}/${round}/${q}/`,
       };
     })
-    .sort((a, b) => a.roundNumber - b.roundNumber || a.meta.number - b.meta.number);
+    .sort((a, b) => a.seriesRank - b.seriesRank || a.roundNumber - b.roundNumber || a.meta.number - b.meta.number)
+    .map(({ seriesRank: _, ...p }) => p);
 }
 
 export function withBase(path: string): string {
@@ -52,10 +69,10 @@ export function refTargets(questions: Question[]): Record<string, { id: string; 
 }
 
 /** figures/ のSVGを文字列で（本文の図と解説図をページに直接埋め込む） */
-const svgs = import.meta.glob('/content/rounds/*/*/figures/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<
+const svgs = import.meta.glob('/content/series/*/*/*/figures/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<
   string,
   string
 >;
 export function figureSvg(problemId: string, file: string): string | undefined {
-  return svgs[`/content/rounds/${problemId}/figures/${file}`];
+  return svgs[`/content/series/${problemId}/figures/${file}`];
 }

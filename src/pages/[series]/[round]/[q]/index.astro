@@ -12,12 +12,12 @@ import '../../../../styles/print.css';
 
 export async function getStaticPaths() {
   const problems = await loadProblems();
-  return problems.map((p) => ({ params: { round: p.round, q: p.q }, props: { problem: p } }));
+  return problems.map((p) => ({ params: { series: p.series, round: p.round, q: p.q }, props: { problem: p } }));
 }
 
 const { problem } = Astro.props as { problem: Problem };
 const entry = await getEntry('bodies', problem.id);
-if (!entry) throw new Error(`content/rounds/${problem.id}/body.mdx がない`);
+if (!entry) throw new Error(`content/series/${problem.id}/body.mdx がない`);
 // 本文の部品（下線・空欄・図）から参照する情報
 Astro.locals.problem = { id: problem.id, targets: refTargets(problem.questions) };
 const { Content } = await render(entry);
@@ -31,7 +31,7 @@ const cfg = {
 };
 const short = `${problem.roundTitle} 問${problem.meta.number}`;
 ---
-<Base title={`${short} ${problem.meta.title}｜支援士 記述式演習`}>
+<Base title={`${short} ${problem.meta.title}（${problem.seriesTitle}）｜しくん道場`}>
   <header class="bar">
     <a class="bar-back" href={withBase('/')}>一覧</a>
     <h1 class="bar-title">{short}<span class="full">{problem.meta.title}</span></h1>

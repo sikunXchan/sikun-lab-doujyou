@@ -1,12 +1,13 @@
 // ブラウザ内の保存（IndexedDB）。受験記録と設定を分けて持つ。
 import { createStore, del, get, set, values, setMany } from 'idb-keyval';
-import type { Attempt } from './attempt.ts';
+import { upgradeAttempt, type Attempt } from './attempt.ts';
 
 const attemptsStore = typeof indexedDB !== 'undefined' ? createStore('shienshi-drill', 'attempts') : undefined;
 const settingsStore = typeof indexedDB !== 'undefined' ? createStore('shienshi-drill-settings', 'settings') : undefined;
 
 export async function getAttempt(id: string): Promise<Attempt | undefined> {
-  return get<Attempt>(id, attemptsStore);
+  const a = await get<Attempt>(id, attemptsStore);
+  return a && upgradeAttempt(a);
 }
 
 export async function putAttempt(a: Attempt): Promise<void> {
@@ -25,7 +26,7 @@ export async function deleteAttempt(id: string): Promise<void> {
 }
 
 export async function listAttempts(): Promise<Attempt[]> {
-  const all = await values<Attempt>(attemptsStore);
+  const all = (await values<Attempt>(attemptsStore)).map(upgradeAttempt);
   return all.sort((a, b) => b.createdAt - a.createdAt);
 }
 

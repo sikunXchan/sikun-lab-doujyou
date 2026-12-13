@@ -5,7 +5,7 @@ interface Props { n: string | number; src: string; title: string }
 const { n, src, title } = Astro.props;
 const problemId = Astro.locals.problem?.id ?? '';
 const svg = figureSvg(problemId, src);
-if (!svg) throw new Error(`図 ${src} が content/rounds/${problemId}/figures/ にない`);
+if (!svg) throw new Error(`図 ${src} が content/series/${problemId}/figures/ にない`);
 ---
 <figure class="fig" id={`ref-fig${n}`}>
   <div class="fig-frame" role="button" tabindex="0" data-zoom data-zoom-title={`図${n}　${title}`} aria-label={`図${n}を拡大する`}>

@@ -1,16 +1,19 @@
 // 上部の帯：タイマー（残り 52:14），一時停止・再開，提出
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { formatClock, isAnswered, remaining } from '../../lib/attempt.ts';
-import { attempt, initPractice, now, pause, ready, start, submit, type PracticeConfig } from './store.ts';
+import { attempt, initPractice, useHydrated, now, pause, ready, start, submit, type PracticeConfig } from './store.ts';
 
 export default function PracticeControls(props: PracticeConfig) {
+  const hydrated = useHydrated();
   useEffect(() => {
     initPractice(props);
   }, []);
   const dialog = useRef<HTMLDialogElement>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const a = attempt.value;
+  // hydrate はサーバーのHTMLと同じ状態（読み込み前）で描く。理由は store.ts の useHydrated
+  const a = hydrated ? attempt.value : null;
+  const isReady = hydrated && ready.value;
   void now.value; // 毎秒の再描画
   const timer = a?.timer;
   const rest = timer ? remaining(timer) : props.limitMs;
@@ -33,7 +36,7 @@ export default function PracticeControls(props: PracticeConfig) {
         <span class="timer-text num">{clockText}</span>
         {started && !running && <span class="timer-paused">停止中</span>}
       </span>
-      {!ready.value ? null : running ? (
+      {!isReady ? null : running ? (
         <button type="button" class="btn" onClick={pause}>
           一時停止
         </button>
@@ -42,7 +45,7 @@ export default function PracticeControls(props: PracticeConfig) {
           {started ? '再開' : '開始'}
         </button>
       )}
-      <button type="button" class="btn btn-ink" disabled={!ready.value} onClick={() => dialog.current?.showModal()}>
+      <button type="button" class="btn btn-ink" disabled={!isReady} onClick={() => dialog.current?.showModal()}>
         提出
       </button>
       <dialog ref={dialog} class="submit-dialog" aria-labelledby="submit-title">

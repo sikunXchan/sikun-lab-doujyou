@@ -1,6 +1,6 @@
 // 記録のJSON書き出し・読み込み（端末の移し替え用）
 import { z } from 'zod';
-import type { Attempt } from './attempt.ts';
+import { upgradeAttempt, type Attempt } from './attempt.ts';
 
 const gradeSchema = z.object({
   checks: z.array(z.boolean()),
@@ -56,7 +56,7 @@ export function parseBackup(text: string): { ok: true; backup: Backup } | { ok: 
   }
   const r = backupSchema.safeParse(json);
   if (!r.success) return { ok: false, message: 'このサイトで書き出した記録ではないか，形式が壊れています。' };
-  return { ok: true, backup: r.data };
+  return { ok: true, backup: { ...r.data, attempts: r.data.attempts.map(upgradeAttempt) } };
 }
 
 /** 取り込み：同じidは更新日時の新しいほうを残す */

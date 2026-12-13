@@ -155,17 +155,25 @@ time {
 }
 .site-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 24px;
-  padding: 16px 0;
+  padding: 12px 0;
   border-bottom: 2px solid var(--ink);
   margin-bottom: 24px;
 }
+.site-head.is-home {
+  justify-content: flex-end;
+  border-bottom: 0;
+  margin-bottom: 0;
+}
 .site-name {
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--ink);
-  text-decoration: none;
+  display: block;
+  line-height: 0;
+}
+.site-name img {
+  display: block;
+  height: 30px;
+  width: auto;
 }
 .site-nav {
   display: flex;

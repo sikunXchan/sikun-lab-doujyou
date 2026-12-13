@@ -1,6 +1,14 @@
 // 問題データの型と検証（zod）。Astroのコンテンツコレクションと検証スクリプトの両方から使う。
 import { z } from 'zod';
 
+// シリーズ（content/series/<名前>/series.yaml）。ホームではシリーズごとに一覧を出す
+export const seriesSchema = z.object({
+  title: z.string().min(1),
+  lead: z.string().optional(), // 一覧の見出しの下に出す説明
+  order: z.number().int().default(100), // 並び順（小さい順）
+});
+export type Series = z.infer<typeof seriesSchema>;
+
 export const roundSchema = z.object({
   number: z.number().int().positive(),
   title: z.string().optional(),

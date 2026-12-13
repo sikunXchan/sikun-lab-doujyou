@@ -11,7 +11,7 @@ function contentCheck(): AstroIntegration {
     name: 'content-check',
     hooks: {
       'astro:config:setup': ({ command, logger }) => {
-        const dir = fileURLToPath(new URL('./content/rounds', import.meta.url));
+        const dir = fileURLToPath(new URL('./content/series', import.meta.url));
         const { errors, warnings } = validateAll(dir);
         for (const w of warnings) logger.warn(w);
         if (errors.length) {

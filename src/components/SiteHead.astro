@@ -1,10 +1,18 @@
 ---
 import { withBase } from '../lib/problems.ts';
-interface Props { current: 'list' | 'history' }
-const { current } = Astro.props;
+interface Props {
+  current: 'list' | 'history';
+  /** ホームでは大きな題字を別に出すので，ここの題字は省く */
+  home?: boolean;
+}
+const { current, home = false } = Astro.props;
 ---
-<header class="site-head">
-  <a class="site-name" href={withBase('/')}>支援士 記述式演習</a>
+<header class:list={['site-head', { 'is-home': home }]}>
+  {!home && (
+    <a class="site-name" href={withBase('/')}>
+      <img src={withBase('logo.webp')} alt="しくん道場" width="1200" height="353" />
+    </a>
+  )}
   <nav class="site-nav" aria-label="サイト内">
     <a href={withBase('/')} aria-current={current === 'list' ? 'page' : undefined}>問題一覧</a>
     <a href={withBase('history/')} aria-current={current === 'history' ? 'page' : undefined}>履歴</a>

@@ -71,3 +71,114 @@
 .tag-table {
   max-width: 560px;
 }
+
+/* ホーム：題字と説明 */
+.home-hero {
+  padding: 8px 0 28px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 8px;
+}
+.home-logo {
+  margin: 0;
+  line-height: 0;
+}
+.home-logo img {
+  display: block;
+  width: min(480px, 82vw);
+  height: auto;
+}
+.home-lead {
+  margin: 20px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+/* シリーズごとの区切り */
+.series {
+  margin-top: 36px;
+}
+.series-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink);
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+}
+.series-count {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.series-lead {
+  margin: 8px 0 16px;
+  max-width: 44em;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* スマホ：表を横に流さず，1問を「題名」と「回・目安・小問・状態・最高点」の2行で見せる */
+.sp-only {
+  display: none;
+}
+@media (max-width: 640px) {
+  .list-table {
+    min-width: 0;
+  }
+  .list-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .list-table,
+  .list-table tbody {
+    display: block;
+  }
+  .list-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .list-table tr:first-child {
+    border-top: 1px solid var(--rule);
+  }
+  table.grid.list-table td {
+    border: 0;
+    padding: 0;
+    font-size: 13px;
+  }
+  .list-table .c-title {
+    order: -1;
+    flex-basis: 100%;
+    margin-bottom: 4px;
+  }
+  .list-table .c-title .list-title {
+    font-size: 16px;
+  }
+  .list-table .c-round,
+  .list-table .c-min,
+  .list-table .c-count {
+    color: var(--ink-2);
+  }
+  .list-table .c-tags,
+  .list-table .c-best.is-empty {
+    display: none;
+  }
+  .list-table .c-best {
+    margin-left: auto;
+  }
+  .sp-only {
+    display: inline;
+    color: var(--ink-2);
+  }
+}

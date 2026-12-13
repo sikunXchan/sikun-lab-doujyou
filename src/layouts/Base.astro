@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import { withBase } from '../lib/problems.ts';
 interface Props { title: string; description?: string }
-const { title, description = '情報処理安全確保支援士試験 午後（科目B）形式のオリジナル問題を解いて自己採点する演習サイト' } = Astro.props;
+const { title, description = 'オリジナル問題を時間を計って解き，自己採点する演習サイト' } = Astro.props;
 ---
 <!doctype html>
 <html lang="ja">
@@ -13,11 +13,11 @@ const { title, description = '情報処理安全確保支援士試験 午後（�
     <meta name="description" content={description} />
     <meta name="theme-color" content="#FAF8F3" />
     <link rel="manifest" href={withBase('manifest.webmanifest')} />
-    <link rel="icon" href={withBase('icon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={withBase('favicon.png')} type="image/png" sizes="48x48" />
     <link rel="apple-touch-icon" href={withBase('apple-touch-icon.png')} />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="支援士演習" />
+    <meta name="apple-mobile-web-app-title" content="しくん道場" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="format-detection" content="telephone=no" />
     <slot name="head" />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createAttempt } from '../src/lib/attempt.ts';
+import { createAttempt, upgradeAttempt } from '../src/lib/attempt.ts';
 import { makeBackup, mergeAttempts, parseBackup, shouldRemindExport } from '../src/lib/backup.ts';
 
 describe('書き出し・読み込み', () => {
@@ -30,5 +30,17 @@ describe('書き出し・読み込み', () => {
     expect(shouldRemindExport({ exportReminderShownFor: r.base }, at, 40 * day).remind).toBe(false);
     expect(shouldRemindExport({ lastExportAt: 35 * day }, at, 40 * day).remind).toBe(false);
     expect(shouldRemindExport({}, [], 99 * day).remind).toBe(false);
+  });
+});
+
+describe('シリーズ導入前の記録', () => {
+  it('"01/q1" の記録を "scenario/01/q1" として読む', () => {
+    const old = { ...createAttempt('01/q1', ['1-1'], 60_000), updatedAt: 1 };
+    const r = parseBackup(JSON.stringify(makeBackup([old], 2)));
+    expect(r.ok && r.backup.attempts[0].problemId).toBe('scenario/01/q1');
+  });
+  it('いまの形のidはそのまま', () => {
+    expect(upgradeAttempt({ problemId: 'scenario/01/q1' }).problemId).toBe('scenario/01/q1');
+    expect(upgradeAttempt({ problemId: 'network/02/q3' }).problemId).toBe('network/02/q3');
   });
 });
