@@ -14,6 +14,7 @@
   .tabbar,
   .divider,
   .pane-answer,
+  .pane-head,
   .pane-tools,
   .zoom-dialog {
     display: none !important;

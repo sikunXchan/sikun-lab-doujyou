@@ -273,3 +273,54 @@ dialog::backdrop {
   gap: 8px;
   margin-top: 24px;
 }
+
+/* 共有ボタン（共有シートがない端末ではメニューを出す） */
+.share {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.share-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 11em;
+  border: 1px solid var(--ink);
+  background: var(--white);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+}
+.share-menu.end {
+  left: auto;
+  right: 0;
+}
+.share-item {
+  appearance: none;
+  display: block;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.share-item:last-child {
+  border-bottom: 0;
+}
+.share-item:hover,
+.share-item:focus-visible {
+  background: var(--paper);
+}
+.share-msg {
+  font-size: 12px;
+}
+.share-msg:empty {
+  display: none;
+}

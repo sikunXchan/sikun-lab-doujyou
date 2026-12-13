@@ -68,7 +68,7 @@ content/
 2. Framework Preset は Astro（`vercel.json` で指定済み）。ビルドコマンド `npm run build`，出力 `dist` のまま「Deploy」。
 3. 以後は main に push するたびに本番，pull request ごとにプレビューが作られる。
 
-環境変数は要らない。シリーズ導入前のURL（`/r/01/q1/`）は `vercel.json` で `/scenario/01/q1/` へ転送する。`.github/workflows/ci.yml` は push のたびにテストとビルドを通すだけで，公開はしない。
+環境変数は要らない（共有リンクのプレビュー画像の絶対URLには Vercel の本番URLを自動で使う。独自ドメインにしたら `SITE_URL=https://…` を設定する）。シリーズ導入前のURL（`/r/01/q1/`）は `vercel.json` で `/scenario/01/q1/` へ転送する。`.github/workflows/ci.yml` は push のたびにテストとビルドを通すだけで，公開はしない。
 
 ## 要件との対応
 
@@ -78,9 +78,11 @@ content/
 
 ## 題字とアイコン
 
-題字の元画像は `brand/logo-source.png`（横書き），アイコンの元画像は `brand/icon-source.png`（正方形・払い入り）。`python3 scripts/make-brand.py`（要 numpy・pillow）で，透過の題字 `public/logo.webp` と，題字を紙色の正方形に置いたアイコン一式（`icon-192.png`，`icon-512.png`，`icon-maskable-512.png`，`apple-touch-icon.png`，`favicon.png`）を作り直す。
+題字の元画像は `brand/logo-source.png`（横書き），アイコンの元画像は `brand/icon-source.png`（正方形・払い入り）。`python3 scripts/make-brand.py`（要 numpy・pillow）で，透過の題字 `public/logo.webp` と，題字を紙色の正方形に置いたアイコン一式（`icon-192.png`，`icon-512.png`，`icon-maskable-512.png`，`apple-touch-icon.png`，`favicon.png`），共有リンクのプレビュー画像 `og.png` を作り直す。
 
 ### 設計上の判断
+
+- 共有：演習画面・解答・解説・採点画面に「共有」ボタン。スマホなど共有シートがある端末ではそれを開き，ない端末では「リンクをコピー／Xでポスト／LINEで送る」を出す。共有するのは問題のURL（記録は端末の中だけにあるので，採点画面からは「問題名と得点」の文に問題のURLを付ける）。リンクのプレビュー用に OGP（`public/og.png` は `scripts/make-brand.py` で作る）。
 
 - 途中の解答は保存しない。提出したときに，解答・所要時間・得点を1件の記録として保存する。入力があるのにページを閉じようとするとブラウザが確認を出す。以前の版で保存された「途中」の記録は一覧・履歴・書き出しに出さない。
 - タイマーは最初の入力か「開始」で動き出し，「一時停止」で止められる。

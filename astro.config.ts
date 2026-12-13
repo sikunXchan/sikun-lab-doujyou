@@ -29,8 +29,12 @@ function contentCheck(): AstroIntegration {
 // GitHub Pages のプロジェクトページに置くときは BASE_PATH=/リポジトリ名/ を渡す
 const base = process.env.BASE_PATH ?? '/';
 
+// 共有したリンクのプレビュー（OGP）の画像は絶対URLが要る。SITE_URL を渡すか，Vercel ではその本番URLを使う
+const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const site = process.env.SITE_URL ?? (vercel ? `https://${vercel}` : undefined);
+
 export default defineConfig({
-  site: process.env.SITE_URL,
+  site,
   base,
   trailingSlash: 'always',
   integrations: [contentCheck(), mdx(), preact()],

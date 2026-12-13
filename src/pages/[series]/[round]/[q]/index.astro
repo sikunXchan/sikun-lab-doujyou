@@ -5,7 +5,8 @@ import Base from '../../../../layouts/Base.astro';
 import { bodyComponents } from '../../../../components/body/index.ts';
 import PracticeControls from '../../../../components/practice/PracticeControls.tsx';
 import AnswerPanel from '../../../../components/practice/AnswerPanel.tsx';
-import { loadProblems, refTargets, withBase, type Problem } from '../../../../lib/problems.ts';
+import ShareButton from '../../../../components/share/ShareButton.tsx';
+import { loadProblems, refTargets, shareTextOf, withBase, type Problem } from '../../../../lib/problems.ts';
 import '../../../../styles/body-text.css';
 import '../../../../styles/practice.css';
 import '../../../../styles/print.css';
@@ -30,8 +31,9 @@ const cfg = {
   resultHref: `${problem.href}result/`,
 };
 const short = `${problem.roundTitle} 問${problem.meta.number}`;
+const shareText = shareTextOf(problem);
 ---
-<Base title={`${short} ${problem.meta.title}（${problem.seriesTitle}）｜しくん道場`}>
+<Base title={`${short} ${problem.meta.title}（${problem.seriesTitle}）｜しくん道場`} description={problem.meta.lead}>
   <header class="bar">
     <a class="bar-back" href={withBase('/')}>一覧</a>
     <h1 class="bar-title">{short}<span class="full">{problem.meta.title}</span></h1>
@@ -40,11 +42,14 @@ const short = `${problem.roundTitle} 問${problem.meta.number}`;
   <div class="workspace" id="workspace">
     <section class="pane pane-body" id="pane-body" role="tabpanel" aria-label="問題文">
       <div class="pane-inner">
-        <div class="pane-tools" role="group" aria-label="問題文の文字の大きさ">
-          <span>文字</span>
-          <button type="button" class="btn" data-size-button="m" aria-pressed="true">標準</button>
-          <button type="button" class="btn" data-size-button="l" aria-pressed="false">大</button>
-          <button type="button" class="btn" data-size-button="xl" aria-pressed="false">特大</button>
+        <div class="pane-head">
+          <ShareButton client:idle path={problem.href} text={shareText} label="この問題を共有" />
+          <div class="pane-tools" role="group" aria-label="問題文の文字の大きさ">
+            <span>文字</span>
+            <button type="button" class="btn" data-size-button="m" aria-pressed="true">標準</button>
+            <button type="button" class="btn" data-size-button="l" aria-pressed="false">大</button>
+            <button type="button" class="btn" data-size-button="xl" aria-pressed="false">特大</button>
+          </div>
         </div>
         <article class="body-text" data-size="m">
           <p class="print-only print-head">{short}（{problem.meta.timeLimit}分）</p>

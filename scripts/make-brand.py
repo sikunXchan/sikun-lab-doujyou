@@ -59,3 +59,16 @@ icon(192, 0.86, 'icon-192.png')
 icon(512, 0.70, 'icon-maskable-512.png')  # Androidで丸く切り抜かれても四隅が欠けない大きさ
 icon(180, 0.86, 'apple-touch-icon.png')
 icon(48, 0.94, 'favicon.png')
+
+
+# 共有したリンクのプレビュー画像（OGP）：1200×630 の紙色に題字を置く
+OG_W, OG_H = 1200, 630
+og = Image.new('RGB', (OG_W, OG_H), tuple(int(c) for c in PAPER))
+lw = 860
+mark = img.resize((lw, round(img.height * lw / img.width)), Image.LANCZOS)
+og.paste(mark, ((OG_W - mark.width) // 2, (OG_H - mark.height) // 2 - 20), mark)
+# 下に墨の細い罫
+rule = Image.new('RGB', (lw, 3), tuple(int(c) for c in INK))
+og.paste(rule, ((OG_W - lw) // 2, (OG_H + mark.height) // 2 + 30))
+og.save(pub / 'og.png', optimize=True)
+print('og.png', og.size)

@@ -63,6 +63,11 @@ export function shortName(p: Problem): string {
   return `${p.roundTitle} 問${p.meta.number}`;
 }
 
+/** 共有するときの文（このあとに問題のURLが付く） */
+export function shareTextOf(p: Problem): string {
+  return `しくん道場｜${p.seriesTitle} ${shortName(p)}「${p.meta.title}」`;
+}
+
 /** 下線・空欄 → それを参照する最初の設問 */
 export function refTargets(questions: Question[]): Record<string, { id: string; label: string }> {
   const map: Record<string, { id: string; label: string }> = {};

@@ -166,3 +166,21 @@ test('×と△の小問だけを解き直す復習モード', async ({ page }) =
   await expect(page.locator('#q-1')).toHaveCount(0);
   await expect(page.locator('#ans-2-4')).toBeEnabled();
 });
+
+test('問題を共有できる（共有シートがない端末ではメニュー）', async ({ page }) => {
+  await page.goto('/scenario/01/q1/answer/');
+  // リンクのプレビュー（OGP）
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /第1回 問1 ランサムウェア/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.png$/);
+  const share = page.getByRole('button', { name: 'この問題を共有' });
+  await share.click();
+  const x = page.getByRole('link', { name: 'Xでポスト' });
+  await expect(x).toBeVisible();
+  const href = decodeURIComponent((await x.getAttribute('href')) ?? '');
+  expect(href).toContain('/scenario/01/q1/');
+  expect(href).toContain('第1回 問1「ランサムウェア被害へのインシデント対応」');
+  await expect(page.getByRole('link', { name: 'LINEで送る' })).toBeVisible();
+  // 外側を押すと閉じる
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(x).toHaveCount(0);
+});

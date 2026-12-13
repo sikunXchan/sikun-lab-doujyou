@@ -16,6 +16,7 @@ import {
 import type { Question } from '../../lib/schema.ts';
 import { attemptsFor, getAttempt, putAttempt, requestPersistence } from '../../lib/storage.ts';
 import { fmtPoint, groupQuestions, QuestionView } from '../key/QuestionView.tsx';
+import ShareButton from '../share/ShareButton.tsx';
 
 interface Props {
   problemId: string;
@@ -24,6 +25,8 @@ interface Props {
   practiceHref: string;
   answerHref: string;
   historyHref: string;
+  shareName: string; // 「セキュリティシナリオ 第1回 問1「…」」
+  shareText: string; // 問題を共有するときの文
   children?: ComponentChildren; // 全体の解説・配点表（サーバーで作ったHTML）
 }
 
@@ -184,6 +187,15 @@ export default function ResultApp(props: Props) {
         <a class="btn" href={props.historyHref}>
           履歴へ
         </a>
+        <ShareButton
+          path={props.practiceHref}
+          label="結果を共有"
+          text={
+            s.complete
+              ? `しくん道場｜${props.shareName}で${s.scaled.toFixed(1)}点（100点満点換算）${a.mode === 'review' ? '［復習］' : ''}`
+              : props.shareText
+          }
+        />
       </div>
       <p class="muted" aria-live="polite">
         採点は付けるたびに保存されます。途中でやめても，履歴から続きを採点できます。

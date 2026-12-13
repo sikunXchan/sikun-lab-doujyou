@@ -4,7 +4,7 @@ import Base from '../../../../layouts/Base.astro';
 import SiteHead from '../../../../components/SiteHead.astro';
 import Overview from '../../../../components/key/Overview.astro';
 import ResultApp from '../../../../components/result/ResultApp.tsx';
-import { figureSvg, loadProblems, shortName, withBase, type Problem } from '../../../../lib/problems.ts';
+import { figureSvg, loadProblems, shareTextOf, shortName, withBase, type Problem } from '../../../../lib/problems.ts';
 import '../../../../styles/pages.css';
 import '../../../../styles/practice.css';
 import '../../../../styles/result.css';
@@ -33,6 +33,8 @@ const short = shortName(problem);
       practiceHref={problem.href}
       answerHref={`${problem.href}answer/`}
       historyHref={withBase('history/')}
+      shareName={`${problem.seriesTitle} ${short}「${problem.meta.title}」`}
+      shareText={shareTextOf(problem)}
     >
       <Overview problem={problem} />
     </ResultApp>
