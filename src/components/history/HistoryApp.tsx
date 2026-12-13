@@ -1,6 +1,6 @@
 // 履歴：受験ごとの記録，タグ別の得点率，記録の書き出し・読み込み
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { formatDuration, markClass, markSymbol, rateClass, scoreOf, summarize, type Attempt } from '../../lib/attempt.ts';
+import { formatDuration, markClass, markOfQuestion, markSymbol, rateClass, scoreOfQuestion, summarize, type Attempt } from '../../lib/attempt.ts';
 import type { Question } from '../../lib/schema.ts';
 import { getSettings, listAttempts, putAttempts, updateSettings } from '../../lib/storage.ts';
 import { makeBackup, mergeAttempts, parseBackup } from '../../lib/backup.ts';
@@ -34,7 +34,8 @@ export default function HistoryApp(props: { problems: ProblemInfo[] }) {
   const byId = new Map(props.problems.map((p) => [p.id, p]));
 
   const reload = async () => {
-    setList(await listAttempts());
+    // 途中の解答は保存しない。以前の版で保存された途中の記録は出さない
+    setList((await listAttempts()).filter((a) => a.status === 'submitted'));
     setLastExport((await getSettings()).lastExportAt);
   };
   useEffect(() => {
@@ -83,7 +84,7 @@ export default function HistoryApp(props: { problems: ProblemInfo[] }) {
     let max = 0;
     for (const q of p.questions) {
       if (!a.questionIds.includes(q.id)) continue;
-      const s = scoreOf(q, a.grades[q.id]);
+      const s = scoreOfQuestion(q, a.grades);
       if (s === null) continue;
       raw += s;
       max += q.points;
@@ -137,11 +138,11 @@ export default function HistoryApp(props: { problems: ProblemInfo[] }) {
                       {a.mode === 'review' && <span class="muted">（復習）</span>}
                     </td>
                     <td class="num">
-                      {a.status === 'submitted' ? formatDuration(a.durationMs ?? 0) : <span class="muted">途中</span>}
-                      {over && a.status === 'submitted' && <div class="muted small">時間外あり</div>}
+                      {formatDuration(a.durationMs ?? 0)}
+                      {over && <div class="muted small">時間外あり</div>}
                     </td>
                     <td class="num">
-                      {a.status === 'submitted' && s ? (
+                      {s ? (
                         <>
                           <span class={`score ${rateClass(s.scaled)}`}>{s.scaled.toFixed(1)}</span>
                           {!s.complete && <div class="muted small">採点途中</div>}
@@ -151,24 +152,18 @@ export default function HistoryApp(props: { problems: ProblemInfo[] }) {
                       )}
                     </td>
                     <td class="marks-cell">
-                      {a.status === 'submitted' ? (
-                        qs.map((q) => (
-                          <span key={q.id} class="mini-mark" title={`${q.label} ${markSymbol(a.grades[q.id]?.mark)}`}>
+                      {qs.map((q) => {
+                        const m = markOfQuestion(q, a.grades);
+                        return (
+                          <span key={q.id} class="mini-mark" title={`${q.label} ${markSymbol(m)}`}>
                             <span class="mini-label">{q.label.replace('設問', '')}</span>
-                            <span class={a.grades[q.id]?.mark ? `mark-ink ${markClass(a.grades[q.id]?.mark)}` : 'muted'}>{markSymbol(a.grades[q.id]?.mark)}</span>
+                            <span class={m ? `mark-ink ${markClass(m)}` : 'muted'}>{markSymbol(m)}</span>
                           </span>
-                        ))
-                      ) : (
-                        <span class="muted">－</span>
-                      )}
+                        );
+                      })}
                     </td>
                     <td class="nowrap">
-                      {p &&
-                        (a.status === 'submitted' ? (
-                          <a href={`${p.href}result/?attempt=${a.id}`}>見る</a>
-                        ) : (
-                          <a href={`${p.href}?attempt=${a.id}`}>続ける</a>
-                        ))}
+                      {p && <a href={`${p.href}result/?attempt=${a.id}`}>見る</a>}
                     </td>
                   </tr>
                 );

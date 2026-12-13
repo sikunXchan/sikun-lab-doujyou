@@ -29,6 +29,11 @@
   font-family: var(--serif);
   font-size: 15px;
 }
+.key-link {
+  margin-left: 12px;
+  font-size: 12px;
+  white-space: nowrap;
+}
 .nowrap {
   white-space: nowrap;
 }
@@ -181,4 +186,33 @@
     display: inline;
     color: var(--ink-2);
   }
+}
+
+/* 採点基準などの読みもののページ */
+.doc-page {
+  max-width: 46em;
+  margin: 8px 0 48px;
+}
+.doc-page h2:first-child {
+  margin-top: 8px;
+}
+
+.filter-box {
+  margin: 0 0 12px;
+}
+.filter-box summary {
+  cursor: pointer;
+  font-size: 14px;
+  padding: 4px 0;
+}
+.filter-box .filter {
+  margin-top: 8px;
+}
+.filter-current {
+  font-weight: 700;
+}
+.filter-n {
+  margin-left: 4px;
+  font-size: 11px;
+  opacity: 0.7;
 }

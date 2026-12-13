@@ -1,30 +1,15 @@
 // 解答欄（右の列／スマホの「解答」タブ）
 import { useEffect } from 'preact/hooks';
 import type { AnswerValue } from '../../lib/attempt.ts';
-import { blankKind, type Question } from '../../lib/schema.ts';
+import type { Question } from '../../lib/schema.ts';
 import { jumpToRef, refLabel, refSpeech } from '../../lib/nav.ts';
-import { attempt, initPractice, useHydrated, notice, ready, saveState, setAnswer, type PracticeConfig } from './store.ts';
+import { attempt, initPractice, useHydrated, notice, ready, setAnswer, type PracticeConfig } from './store.ts';
 import { Count, LineInput, RuledArea } from './inputs.tsx';
+import { groupQuestions, subLabel } from '../key/QuestionView.tsx';
 
 interface Props extends PracticeConfig {
   questions: Question[];
-}
-
-/** 「設問1」ごとにまとめる */
-export function groupQuestions(questions: Question[]) {
-  const groups: { major: string; group?: string; items: Question[] }[] = [];
-  for (const q of questions) {
-    const major = q.id.split('-')[0];
-    const last = groups[groups.length - 1];
-    if (last && last.major === major) last.items.push(q);
-    else groups.push({ major, group: q.group, items: [q] });
-  }
-  return groups;
-}
-
-export function subLabel(q: Question): string {
-  const m = q.label.match(/(\(\d+\))$/);
-  return m ? m[1] : q.label;
+  answerHref: string; // 解答・解説のページ
 }
 
 export default function AnswerPanel(props: Props) {
@@ -34,7 +19,6 @@ export default function AnswerPanel(props: Props) {
   }, []);
   const a = hydrated ? attempt.value : null;
   const isReady = hydrated && ready.value;
-  const save = hydrated ? saveState.value : 'idle';
   const ids = a?.questionIds ?? props.questionIds;
   const visible = props.questions.filter((q) => ids.includes(q.id));
   const review = a?.mode === 'review';
@@ -62,8 +46,13 @@ export default function AnswerPanel(props: Props) {
           ))}
         </section>
       ))}
-      <p class="save-state muted" aria-live="polite">
-        {save === 'saving' ? '保存中…' : save === 'saved' ? '入力は自動で保存されています' : save === 'error' ? '保存できませんでした。ブラウザの設定を確認してください' : '入力は自動で保存されます'}
+      <p class="save-state muted">
+        途中の解答は保存されません（ページを閉じると消えます）。提出すると，解答と得点がこの端末に記録されます。
+      </p>
+      <p class="answer-link">
+        <a href={props.answerHref} target="_blank" rel="noopener">
+          解答・解説を見る（別のタブ）
+        </a>
       </p>
     </div>
   );
@@ -96,7 +85,7 @@ function QuestionBlock(props: { q: Question; value: AnswerValue | undefined; dis
     body = (
       <div class="blanks">
         {q.blanks!.map((b) => {
-          const kind = blankKind(b);
+          const kind = b.type;
           const val = v[b.id] ?? '';
           const onInput = (s: string) => set({ ...v, [b.id]: s });
           const id = `${base}-${b.id}`;
@@ -122,10 +111,10 @@ function QuestionBlock(props: { q: Question; value: AnswerValue | undefined; dis
     const v = typeof props.value === 'string' ? props.value : '';
     body = (
       <div class="choices" role="radiogroup" aria-label={`${label}の解答群`}>
-        {q.choices!.map((c) => (
-          <label class="choice" key={c.key}>
-            <input type="radio" name={base} value={c.key} checked={v === c.key} onChange={() => set(c.key)} />
-            <span class="choice-key">{c.key}</span>
+        {q.options!.map((c) => (
+          <label class="choice" key={c.id}>
+            <input type="radio" name={base} value={c.id} checked={v === c.id} onChange={() => set(c.id)} />
+            <span class="choice-key">{c.id}</span>
             <span class="choice-text">{c.text}</span>
           </label>
         ))}

@@ -42,7 +42,7 @@ export async function loadProblems(): Promise<Problem[]> {
         seriesRank: series.get(seriesId)?.rank ?? 999,
         round,
         q,
-        roundNumber: r?.number ?? Number(round),
+        roundNumber: r?.round ?? Number(round),
         roundTitle: r?.title ?? `第${Number(round)}回`,
         meta: m.data,
         questions: sets.get(m.id) ?? [],
@@ -56,6 +56,11 @@ export async function loadProblems(): Promise<Problem[]> {
 export function withBase(path: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   return base + path.replace(/^\//, '');
+}
+
+/** 問の表示名「第1回 問1」 */
+export function shortName(p: Problem): string {
+  return `${p.roundTitle} 問${p.meta.number}`;
 }
 
 /** 下線・空欄 → それを参照する最初の設問 */

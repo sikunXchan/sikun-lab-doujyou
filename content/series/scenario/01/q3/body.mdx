@@ -1,0 +1,224 @@
+M社は，従業員1,100名の機械部品及び産業資材の専門商社であり，東京の本社のほか，大阪及び名古屋の2支店とシンガポール支店をもつ。国内外の約300社の仕入先から商品を調達し，約2,000社の顧客に販売している。見積り，受発注，納期の調整及び請求書の送付の多くを電子メール（以下，メールという）で行っている。
+
+M社の情報システムの企画・運用は情報システム部（以下，情シスという）が担当しており，情シスのN課長とK主任がセキュリティ対策を担当している。M社は，セキュリティ対策の助言についてセキュリティ専門企業のW社と契約しており，W社の情報処理安全確保支援士（登録セキスペ）であるEさんが窓口となっている。
+
+## 〔M社のメールシステム〕
+M社は，メールアドレスのドメインとして m-shoji.example.jp（以下，M社ドメインという）を使用している。M社のメールシステムの構成を図1に，M社ドメインのメールアドレスを送信者として社外にメールを送信しているシステム（以下，送信元という）を表1に示す。
+
+<Figure n="1" src="fig1.svg" title="M社のメールシステムの構成（抜粋）" />
+
+<Note>注記1　FW：ファイアウォール，SFA：営業支援システム<br />注記2　矢印は，SFAが送信するメールの経路を示す。<br />注記3　誤送信防止装置からインターネットへのSMTP通信の送信元IPアドレスは，FWで 198.51.100.25 に変換される。</Note>
+
+<TableTitle n="1">送信元の一覧（調査開始時点）</TableTitle>
+
+| 送信元 | 用途 | ヘッダFromのメールアドレス | エンベロープFromのメールアドレス | インターネット上での送信元IPアドレス |
+| --- | --- | --- | --- | --- |
+| Lサービス | 従業員の業務上のメール | 従業員のメールアドレス | ヘッダFromと同じ | 192.0.2.0/27 の範囲 |
+| Dサービス | 顧客向けのメールマガジン，展示会の案内 | news@m-shoji.example.jp | bounce-（宛先ごとに異なる文字列）@bnc.d-mail.example.com | 192.0.2.128/28 の範囲 |
+| SFA | 見積書の送付及び納期回答の通知 | 担当営業のメールアドレス | sfa-noreply@m-shoji.example.jp | 198.51.100.25 |
+
+<Note>注記　ヘッダFromはメールのヘッダ中のFromヘッダフィールドに記載されたアドレスを，エンベロープFromはSMTPのMAIL FROMコマンドで指定されたアドレスをいう。</Note>
+
+Lサービスは，クラウド型のメールサービスであり，従業員はWebブラウザ又はメールソフトから利用している。Lサービスは，受信したメールについてSPF，DKIM及びDMARCによる検証（以下，これらをまとめて送信ドメイン認証という）を行い，その結果を Authentication-Results ヘッダフィールドに記録する。また，Lサービスは，利用企業のドメインでDKIM署名を付与する機能をもつが，M社はこの機能を利用していない。
+
+Dサービスは，メール配信サービスである。マーケティング部が，顧客向けのメールマガジンや展示会の案内を，月に数回，約2万件の宛先に送信している。宛先不明などで配信できなかったメールのエラー通知（以下，バウンスメールという）をDサービスで受け取って宛先リストを自動で整理するために，エンベロープFromにはDサービスが管理するドメインのアドレスが設定される。Dサービスが付与するDKIM署名のドメインは，初期設定では d-mail.example.com である。Dサービスには，利用企業のドメインを用いてDKIM署名を付与し，エンベロープFromを設定する機能（以下，独自ドメイン設定という）もあるが，M社は利用していない。
+
+SFAは，本社のサーバ室で稼働しており，見積書の送付や納期回答の通知を，担当営業のメールアドレスを送信者として顧客に送信する。SFAが送信するメールは，中継サーバ及び誤送信防止装置を経由して，宛先のメールサーバに配送される。誤送信防止装置は，社外宛てのメールを5分間保留して送信者が送信を取り消せるようにするとともに，本文の末尾に，機密情報の取扱いに関する定型文（以下，フッタという）を追加する。
+
+M社ドメインの権威DNSサーバには，DNSサービス事業者が提供するサービス（以下，DNSサービスという）を利用している。M社ドメインのDNSには，Lサービスの導入時に登録した `v=spf1 include:spf.l-mail.example.net ~all` というSPFレコードだけが登録されていた。
+
+## 〔不審なメールの発生〕
+3月4日，経理部に，仕入先のG社の営業担当者を名乗る人物からメールが届いた。メールには，G社の決算期の変更に伴って振込先の口座を変更したので，3月末の支払から新しい口座に振り込んでほしいことが記載されていた。添付された請求書のPDFファイルには，M社がG社に実際に発注した商品の注文番号と金額が正しく記載されていた。
+
+経理部の担当者は，変更の手続に必要な書類についてメールで返信し，振込先の変更手続を進めようとした。しかし，経理部のF課長は，変更後の口座が海外の銀行の個人名義の口座であることを不審に思い，G社の営業担当者に電話をかけて確認した。その結果，G社はこのメールを送信していないことが分かり，振込みは行われなかった。K主任がこのメールのヘッダを確認した。メールのヘッダの抜粋を図2に示す。
+
+<Log n="2" title="経理部に届いたメールのヘッダ（抜粋）">
+
+```text
+Return-Path: <sato@g-k0gyo.example.jp>
+Authentication-Results: mx2.l-mail.example.net;
+       spf=pass smtp.mailfrom=g-k0gyo.example.jp;
+       dkim=pass header.d=g-k0gyo.example.jp header.s=s1;
+       dmarc=pass header.from=g-k0gyo.example.jp
+Received: from mail.g-k0gyo.example.jp (mail.g-k0gyo.example.jp [203.0.113.88])
+       by mx2.l-mail.example.net with ESMTPS; Wed, 4 Mar 2026 10:12:33 +0900
+From: "G社 営業部 佐藤" <sato@g-k0gyo.example.jp>
+Reply-To: <g.sato.sales@freemail.example.com>
+To: <keiri@m-shoji.example.jp>
+Subject: 【重要】お振込先口座変更のお知らせ（注文番号 PO-26-0871）
+Date: Wed, 4 Mar 2026 10:12:20 +0900
+```
+
+</Log>
+
+K主任の調査によって，次のことが分かった。
+
+- G社が使用しているドメインは g-kogyo.example.jp であり，図2のメールのドメインは，英字の"o"の一つを数字の"0"に置き換えたものであった。このドメインは，2月下旬に第三者によって登録されていた。
+- 経理部の担当者が返信したメールは，<Blank id="a" />ヘッダフィールドに指定されたフリーメールのアドレス宛てに送られていた。担当者は，返信先のアドレスが差出人のアドレスと異なることに気付いていなかった。
+- Lサービスの受信一覧では，差出人として表示名だけが表示される設定になっていた。
+
+N課長がG社に連絡したところ，G社の営業担当者のメールアカウントが2月に不正にログインされ，M社とのメールのやり取りが盗み見られていたことが判明した。G社は，営業担当者が他のサービスと同じパスワードを使い回していたことが原因であると推定している。
+
+3月11日，顧客のH社から，M社を名乗るメールについて問合せがあった。そのメールには，請求書の再発行の案内として，M社の取引先向けポータルサイトを装ったWebサイトへのリンクが記載されており，リンク先でIDとパスワードの入力を求められたという。H社から提供されたメールのヘッダの抜粋を図3に示す。
+
+<Log n="3" title="H社に届いたメールのヘッダ（抜粋）">
+
+```text
+Return-Path: <info@srv7.example.net>
+Authentication-Results: mx.h-corp.example.com;
+       spf=pass smtp.mailfrom=srv7.example.net;
+       dkim=none;
+       dmarc=none header.from=m-shoji.example.jp
+Received: from srv7.example.net (srv7.example.net [203.0.113.77])
+       by mx.h-corp.example.com with ESMTP; Wed, 11 Mar 2026 02:47:09 +0900
+From: "M社 経理部" <billing@m-shoji.example.jp>
+To: <purchase@h-corp.example.com>
+Subject: 【M社】請求書再発行のお知らせ
+Date: Wed, 11 Mar 2026 02:47:01 +0900
+```
+
+</Log>
+
+M社では，billing@m-shoji.example.jp というメールアドレスは使用していなかった。同様のメールは，M社の他の顧客にも届いていた。
+
+N課長は，<U n="1">SPFレコードの末尾の `~all` を `-all` に変更すれば，図3のようなメールを受信側で拒否させることができる</U>と考えた。しかし，Eさんは，それだけでは図3のようなメールは防げないと指摘した。
+
+## 〔送信ドメイン認証の導入方針〕
+N課長は，Eさんの支援を受けて，M社ドメインに送信ドメイン認証を導入することにした。Eさんは，送信ドメイン認証の仕組みを次のように説明した。
+
+- SPFでは，受信側のメールサーバが，エンベロープFromのドメインのSPFレコードを参照し，メールの送信元IPアドレスが送信を許可されたものかどうかを検証する。SPFレコードの末尾の `-all` は，それより前の記述に合致しない送信元からのメールをfailと評価させ，`~all` はsoftfailと評価させる。softfailと評価されたメールの扱いは，受信側に委ねられる。
+- DKIMでは，送信側が秘密鍵を用いてメールのヘッダ及び本文に対する署名を作成し，DKIM-Signatureヘッダフィールドとしてメールに付与する。受信側は，DKIM-Signatureのs=タグの値（以下，セレクタという）とd=タグの値から求めたDNSの名前のTXTレコードから公開鍵を取得して，署名を検証する。セレクタを使い分けることによって，一つのドメインに複数の公開鍵を登録できる。
+- DMARCでは，受信側のメールサーバが，SPF又はDKIMの検証でpassとなったドメインと，ヘッダFromのドメインとが一致するかどうか（以下，アライメントという）を確認する。SPFとDKIMのいずれか一方でも，passとなり，かつ，アライメントがとれていれば，DMARCの評価はpassとなる。M社が採用するrelaxedモードでは，二つのドメインの組織ドメインが同じであれば一致しているとみなす。
+- ドメインの管理者は，DMARCの評価がfailとなったメールの扱い（以下，ポリシーという）を，none（受信側に特別な扱いを求めない），quarantine（隔離を求める）及びreject（受信拒否を求める）から選び，DMARCレコードに記述する。DMARCに対応した受信側のメールサーバは，評価の結果を送信元IPアドレスごとに集計したレポート（以下，集計レポートという）を，DMARCレコードで指定されたアドレスに，通常1日に1回送付する。
+
+Eさんは，集計レポートを分析すれば，M社ドメインを送信者とするメールがどこから送信されているかを把握できるので，まずポリシーをnoneとして集計レポートを分析し，その後，段階的にポリシーを強化することを勧めた。N課長は，Eさんの助言を基に，表2の導入スケジュールを作成した。
+
+<TableTitle n="2">導入スケジュール</TableTitle>
+
+| 段階 | 時期 | 実施内容 |
+| --- | --- | --- |
+| 1 | 4月上旬 | ・SPFレコードを見直す。ただし，<U n="2">SPFレコードの末尾は `~all` のままとする</U>。<br />・Lサービス及び中継サーバで，M社ドメインによるDKIM署名を開始する。<br />・DMARCレコードをポリシーnoneで公開し，集計レポートの受信を開始する。 |
+| 2 | 4月中旬〜6月 | 集計レポートを分析し，正規の送信元から送信されたメールが全てDMARCの評価でpassとなるように対処する。 |
+| 3 | 7月〜8月 | ポリシーをquarantineに変更する。集計レポートの分析を継続する。 |
+| 4 | 9月以降 | ポリシーをrejectに変更し，SPFレコードの末尾を `-all` に変更する。 |
+
+K主任は，段階1でM社ドメインのDNSに登録するTXTレコードを，表3のとおり設計した。SPFレコードには，表1の送信元のうち，エンベロープFromにM社ドメインのアドレスを用いているにもかかわらず，SPFレコードに含まれていなかったものを追加した。集計レポートの受信用には，Lサービスにメールボックス dmarc-rpt を作成した。
+
+<TableTitle n="3">段階1で登録するTXTレコード</TableTitle>
+
+| 項番 | 名前 | 値 |
+| --- | --- | --- |
+| 1 | m-shoji.example.jp | `v=spf1 include:spf.l-mail.example.net` <Blank id="b" /> `~all` |
+| 2 | ls2026.<Blank id="c" />.m-shoji.example.jp | `v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOC…`（Lサービスが生成した鍵ペアの公開鍵） |
+| 3 | rly2026.<Blank id="c" />.m-shoji.example.jp | `v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOC…`（中継サーバで生成した鍵ペアの公開鍵） |
+| 4 | <Blank id="d" />.m-shoji.example.jp | `v=DMARC1; p=none;` <Blank id="e" />`=mailto:dmarc-rpt@m-shoji.example.jp` |
+
+<Note>注記　項番2及び項番3の公開鍵は，先頭の一部だけを示している。</Note>
+
+## 〔段階1の実施〕
+4月6日，K主任は，表3のTXTレコードを登録し，Lサービス及び中継サーバでDKIM署名を開始した。続いて，K主任は，W社が用意した検証用のメールアドレス宛てに，SFAからテストメールを送信した。検証用のメールサーバで受信したテストメールのヘッダの抜粋を図4に示す。
+
+<Log n="4" title="テストメールのヘッダ（抜粋）">
+
+```text
+Authentication-Results: mx.w-sec.example.com;
+       spf=pass smtp.mailfrom=m-shoji.example.jp;
+       dkim=fail (body hash did not verify) header.d=m-shoji.example.jp header.s=rly2026;
+       dmarc=pass header.from=m-shoji.example.jp
+Received: from guard.m-shoji.example.jp (guard.m-shoji.example.jp [198.51.100.25])
+       by mx.w-sec.example.com with ESMTPS; Wed, 8 Apr 2026 10:00:21 +0900
+Received: from relay.m-shoji.example.jp (relay.m-shoji.example.jp [10.1.10.25])
+       by guard.m-shoji.example.jp; Wed, 8 Apr 2026 09:55:19 +0900
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=m-shoji.example.jp;
+       s=rly2026; t=1775609718; h=from:to:subject:date:message-id;
+       bh=UvImZaYMEtKJGF2VDuiBNgkWb2sRPReNbA/TkB/yOaE=;
+       b=oJXyD5OVZQz5OAuO2yJKaySKHpJOj9Cu…（省略）
+Received: from sfa01.m-shoji.example.jp (sfa01.m-shoji.example.jp [10.1.10.30])
+       by relay.m-shoji.example.jp; Wed, 8 Apr 2026 09:55:18 +0900
+From: "M社 営業部 田中" <k.tanaka@m-shoji.example.jp>
+To: <test01@w-sec.example.com>
+Subject: 【M社】お見積書送付のご案内（見積番号 Q-2604-0153）
+Date: Wed, 8 Apr 2026 09:55:17 +0900
+```
+
+</Log>
+
+<Note>注記　guard.m-shoji.example.jp は誤送信防止装置，relay.m-shoji.example.jp は中継サーバ，sfa01.m-shoji.example.jp はSFAのホスト名である。</Note>
+
+図4のテストメールは，DMARCの評価ではpassとなっているが，DKIMの検証ではfailとなっている。K主任は，図4の結果を基にDKIM署名の方法を見直すことにし，誤送信防止装置の保守業者と調整した上で，5月中旬に見直しを完了させる予定とした。
+
+## 〔集計レポートの分析〕
+4月7日から，受信側の事業者ごとに集計レポートが届き始めた。集計レポートはXML形式である。ある事業者から届いた集計レポートの抜粋を図5に示す。
+
+<Log n="5" title="ある事業者から届いた集計レポートの抜粋">
+
+```xml
+<feedback>
+  <report_metadata>
+    <org_name>mx.example.org</org_name>
+    <date_range><begin>1776643200</begin><end>1776729599</end></date_range>
+  </report_metadata>
+  <policy_published>
+    <domain>m-shoji.example.jp</domain><adkim>r</adkim><aspf>r</aspf><p>none</p>
+  </policy_published>
+  <record>
+    <row>
+      <source_ip>198.51.100.140</source_ip>
+      <count>27</count>
+      <policy_evaluated>
+        <disposition>none</disposition><dkim>fail</dkim><spf>fail</spf>
+      </policy_evaluated>
+    </row>
+    <identifiers>
+      <envelope_from>m-shoji.example.jp</envelope_from>
+      <header_from>m-shoji.example.jp</header_from>
+    </identifiers>
+    <auth_results>
+      <spf><domain>m-shoji.example.jp</domain><result>softfail</result></spf>
+    </auth_results>
+  </record>
+</feedback>
+```
+
+</Log>
+
+K主任は，W社が提供する集計ツールを用いて，4月13日から4月26日までの2週間に届いた集計レポートを，送信元IPアドレスと認証結果の組合せごとに集計した。集計結果を表4に示す。
+
+<TableTitle n="4">集計レポートの集計結果（ヘッダFromのドメインが m-shoji.example.jp のもの）</TableTitle>
+
+| 項番 | 送信元IPアドレス（IPアドレスの管理者） | 通数 | SPF（検証したドメイン：結果） | DKIM（d=タグの値，セレクタ：結果） | DMARCの評価 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 192.0.2.3〜192.0.2.29（Lサービス） | 52,840 | m-shoji.example.jp：pass | m-shoji.example.jp，ls2026：pass | pass |
+| 2 | 198.51.100.25（M社） | 3,412 | m-shoji.example.jp：pass | m-shoji.example.jp，rly2026：fail | pass |
+| 3 | 192.0.2.130〜192.0.2.141（Dサービス） | 18,760 | bnc.d-mail.example.com：pass | d-mail.example.com，dm01：pass | fail |
+| 4 | 203.0.113.45（H社） | 236 | m-shoji.example.jp：fail | m-shoji.example.jp，ls2026：pass | pass |
+| 5 | 203.0.113.45（H社） | 17 | m-shoji.example.jp：fail | m-shoji.example.jp，rly2026：fail | fail |
+| 6 | 198.51.100.140（シンガポールのISP） | 412 | m-shoji.example.jp：softfail | 署名なし | fail |
+| 7 | 203.0.113.77（海外のホスティング事業者） | 3,105 | srv7.example.net：pass | 署名なし | fail |
+| 8 | 203.0.113.150（J協会） | 128 | ml.j-assoc.example.org：pass | m-shoji.example.jp，ls2026：fail | fail |
+
+<Note>注記1　SPFの欄のドメインは，SPFの検証に用いたエンベロープFromのドメインである。<br />注記2　ポリシーがnoneなので，DMARCの評価がfailとなったメールも，受信側で特別な扱いは受けていない。</Note>
+
+K主任は，表4の各項番について調査し，次のことを確認した。
+
+- 項番1及び項番2は，M社が把握している送信元から送信されたメールであった。
+- 項番3は，Dサービスから送信されたメールマガジンであった。SPFとDKIMはいずれもpassとなっているが，DMARCの評価はfailとなっていた。
+- 項番4及び項番5について，H社に確認したところ，H社では，購買部宛てのメールを，グループ会社が運用するメールサーバに自動で転送していることが分かった。転送の際，メールのヘッダ及び本文は変更されず，エンベロープFromも元のまま送信される。
+- 項番6について，シンガポール支店に確認したところ，支店が昨年現地で導入した販売管理システムが，現地のISPのメールサーバを経由して，sg-billing@m-shoji.example.jp を送信者として現地の取引先に請求書メールを送信していることが分かった。情シスは，このシステムがメールを送信していることを把握していなかった。
+- 項番7の送信元は，M社とは取引のない事業者であった。
+- 項番8のJ協会は，M社が加盟している業界団体である。J協会のメーリングリストには，M社の従業員も登録しており，Lサービスから投稿している。このメーリングリストは，配信時に，件名の先頭に `[j-assoc:通し番号]` を付加し，本文の末尾に配信停止の方法を記載した案内文を追加する。また，エンベロープFromをメーリングリストのドメインのアドレスに書き換えて配信する。
+
+K主任とEさんは，調査結果を基に対処を検討した。項番3については，Dサービスの独自ドメイン設定を利用することにした。項番6については，販売管理システムが送信するメールをLサービス経由で送信するように変更することにし，N課長は，<U n="3">この変更が完了するまで，段階3には移行しない</U>こととした。項番8については，J協会に，配信時にヘッダFromをメーリングリストのアドレスに書き換える設定を依頼することにした。
+
+## 〔請求書詐欺への対策〕
+N課長は，送信ドメイン認証の導入によって，図2のような請求書詐欺のメールも防げるのではないかとEさんに尋ねた。Eさんは，M社ドメインのDMARCは，M社ドメインを詐称したメールを受信側で排除させるためのものであると説明した上で，<U n="4">受信したメールが送信ドメイン認証に全て合格していても，取引先が送信した正当なメールであるとは限らない</U>と述べた。そこで，N課長は，経理部と協議し，表5の対策を実施することにした。
+
+<TableTitle n="5">請求書詐欺への対策</TableTitle>
+
+| 項番 | 対策 |
+| --- | --- |
+| 1 | 振込先の変更依頼を受けた場合は，<U n="5">メールに記載された電話番号ではなく，取引先マスタに登録されている電話番号に電話をかけて</U>，取引先の担当者に変更の事実を確認する。 |
+| 2 | 振込先の変更は，経理部の担当者と上長の2名で確認した上で承認する。 |
+| 3 | Lサービスの設定を変更し，受信一覧に表示名とともにメールアドレスを表示する。また，社外から届いたメールの件名の先頭に"【社外】"を付加する。 |
+| 4 | 取引先のドメインに類似したドメインからのメールを検知し，受信者に警告を表示する機能をLサービスで有効にする。 |
+| 5 | 主要な取引先に，送信ドメイン認証の導入と，メールアカウントへの多要素認証の導入を依頼する。 |

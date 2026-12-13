@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" font-family="Hiragino Sans, 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif" role="img" aria-label="攻撃の流れと再発防止策の対応">
+<rect width="760" height="280" fill="#FFFFFF"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6E6A63"/></marker></defs>
+<path d="M240 64H264" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M480 64H504" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M612 112V136H132V168" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M240 216H264" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M480 216H504" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<rect x="24" y="16" width="216" height="96" rx="4" fill="none" fill-opacity="1" stroke="#1C1B19" stroke-width="1"/>
+<text x="36" y="40" font-size="13" font-weight="600" fill="#1C1B19">① 初期侵入（23:12）</text>
+<text x="36" y="60" font-size="11.5" fill="#1C1B19">脆弱性Vで得た認証情報で</text>
+<text x="36" y="76" font-size="11.5" fill="#1C1B19">VPN装置に接続</text>
+<text x="36" y="98" font-size="11.5" font-weight="600" fill="#22385C">対策：パッチ適用，多要素認証</text>
+<rect x="264" y="16" width="216" height="96" rx="4" fill="none" fill-opacity="1" stroke="#1C1B19" stroke-width="1"/>
+<text x="276" y="40" font-size="13" font-weight="600" fill="#1C1B19">② 探索・情報収集（23:12〜）</text>
+<text x="276" y="60" font-size="11.5" fill="#1C1B19">445/tcpを探索し，手順書から</text>
+<text x="276" y="76" font-size="11.5" fill="#1C1B19">helpdeskのパスワードを入手</text>
+<text x="276" y="98" font-size="11.5" font-weight="600" fill="#22385C">対策：VPN通信の限定，PW管理</text>
+<rect x="504" y="16" width="216" height="96" rx="4" fill="none" fill-opacity="1" stroke="#1C1B19" stroke-width="1"/>
+<text x="516" y="40" font-size="13" font-weight="600" fill="#1C1B19">③ 横展開（23:24）</text>
+<text x="516" y="60" font-size="11.5" fill="#1C1B19">共通パスワードのhelpdeskで</text>
+<text x="516" y="76" font-size="11.5" fill="#1C1B19">PC-D07にログオン</text>
+<text x="516" y="98" font-size="11.5" font-weight="600" fill="#22385C">対策：LAPS，445受信拒否</text>
+<rect x="24" y="168" width="216" height="96" rx="4" fill="none" fill-opacity="1" stroke="#1C1B19" stroke-width="1"/>
+<text x="36" y="192" font-size="13" font-weight="600" fill="#1C1B19">④ 権限昇格（23:26〜）</text>
+<text x="36" y="212" font-size="11.5" fill="#1C1B19">LSASSからadm-sの認証情報を</text>
+<text x="36" y="228" font-size="11.5" fill="#1C1B19">窃取し，DC1へログオン</text>
+<text x="36" y="250" font-size="11.5" font-weight="600" fill="#22385C">対策：管理者のログオン制限</text>
+<rect x="264" y="168" width="216" height="96" rx="4" fill="none" fill-opacity="1" stroke="#1C1B19" stroke-width="1"/>
+<text x="276" y="192" font-size="13" font-weight="600" fill="#1C1B19">⑤ 永続化・復旧妨害（23:47〜）</text>
+<text x="276" y="212" font-size="11.5" fill="#1C1B19">GPO改ざん，管理者追加，</text>
+<text x="276" y="228" font-size="11.5" fill="#1C1B19">BK1のバックアップを暗号化</text>
+<text x="276" y="250" font-size="11.5" font-weight="600" fill="#22385C">対策：BK1分離，変更不可の保存</text>
+<rect x="504" y="168" width="216" height="96" rx="4" fill="#B3261E" fill-opacity="0.06" stroke="#B3261E" stroke-width="2"/>
+<text x="516" y="192" font-size="13" font-weight="600" fill="#1C1B19">⑥ 窃取・暗号化（〜11/18）</text>
+<text x="516" y="212" font-size="11.5" fill="#1C1B19">41.7GBを外部へ送出し，</text>
+<text x="516" y="228" font-size="11.5" fill="#1C1B19">11/18 6時に一斉暗号化</text>
+<text x="516" y="250" font-size="11.5" font-weight="600" fill="#22385C">対策：EDRと夜間・休日監視</text>
+</svg>

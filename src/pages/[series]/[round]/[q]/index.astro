@@ -19,14 +19,14 @@ const { problem } = Astro.props as { problem: Problem };
 const entry = await getEntry('bodies', problem.id);
 if (!entry) throw new Error(`content/series/${problem.id}/body.mdx がない`);
 // 本文の部品（下線・空欄・図）から参照する情報
-Astro.locals.problem = { id: problem.id, targets: refTargets(problem.questions) };
+Astro.locals.problem = { id: problem.id, targets: refTargets(problem.questions), zoom: true };
 const { Content } = await render(entry);
 
 const cfg = {
   problemId: problem.id,
   questionIds: problem.questions.map((q) => q.id),
   points: Object.fromEntries(problem.questions.map((q) => [q.id, q.points])),
-  limitMs: problem.meta.minutes * 60_000,
+  limitMs: problem.meta.timeLimit * 60_000,
   resultHref: `${problem.href}result/`,
 };
 const short = `${problem.roundTitle} 問${problem.meta.number}`;
@@ -47,8 +47,8 @@ const short = `${problem.roundTitle} 問${problem.meta.number}`;
           <button type="button" class="btn" data-size-button="xl" aria-pressed="false">特大</button>
         </div>
         <article class="body-text" data-size="m">
-          <p class="print-only print-head">{short}（{problem.meta.minutes}分）</p>
-          <p class="lead"><b>問{problem.meta.number}</b>{problem.meta.title}に関する次の記述を読んで，設問に答えよ。</p>
+          <p class="print-only print-head">{short}（{problem.meta.timeLimit}分）</p>
+          <p class="lead"><b>問{problem.meta.number}</b>{problem.meta.lead}</p>
           <Content components={bodyComponents} />
         </article>
       </div>
@@ -56,7 +56,7 @@ const short = `${problem.roundTitle} 問${problem.meta.number}`;
     <div class="divider" id="divider" role="separator" aria-orientation="vertical" aria-label="問題文と解答欄の幅" aria-valuemin="35" aria-valuemax="75" aria-valuenow="60" tabindex="0"></div>
     <section class="pane pane-answer" id="pane-answer" role="tabpanel" aria-label="解答">
       <div class="pane-inner">
-        <AnswerPanel client:load {...cfg} questions={problem.questions} />
+        <AnswerPanel client:load {...cfg} questions={problem.questions} answerHref={`${problem.href}answer/`} />
       </div>
     </section>
   </div>

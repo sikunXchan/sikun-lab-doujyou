@@ -13,7 +13,6 @@ export interface Row {
   tags: string[];
   minutes: number;
   count: number;
-  sample: boolean;
   href: string;
   questions: Question[];
 }
@@ -26,10 +25,9 @@ export interface Group {
 }
 
 interface Status {
-  kind: 'none' | 'progress' | 'graded' | 'submitted';
+  kind: 'none' | 'graded' | 'submitted';
   best?: number;
   lastDate?: number;
-  resumeHref?: string;
 }
 
 const fmtDate = (t: number) => {
@@ -39,11 +37,9 @@ const fmtDate = (t: number) => {
 
 function statusOf(row: Row, attempts: Attempt[]): Status {
   const mine = attempts.filter((a) => a.problemId === row.id);
-  const prog = mine.find((a) => a.status === 'in-progress');
   const submitted = mine.filter((a) => a.status === 'submitted');
   const graded = submitted.filter((a) => a.mode === 'normal' && summarize(row.questions, a).complete);
   const lastDate = submitted.length ? Math.max(...submitted.map((a) => a.submittedAt ?? a.createdAt)) : undefined;
-  if (prog) return { kind: 'progress', resumeHref: `${row.href}?attempt=${prog.id}`, lastDate };
   if (graded.length) return { kind: 'graded', best: Math.max(...graded.map((a) => summarize(row.questions, a).scaled)), lastDate };
   if (submitted.length) return { kind: 'submitted', lastDate };
   return { kind: 'none' };
@@ -82,7 +78,10 @@ export default function ProblemTable(props: { groups: Group[]; historyHref: stri
 
 function SeriesSection({ group, attempts }: { group: Group; attempts: Attempt[] | null }) {
   const [tag, setTag] = useState<string>('');
-  const tags = [...new Set(group.rows.flatMap((r) => r.tags))];
+  // よく出るテーマから順に並べる（同じ数なら出てきた順）
+  const freq = new Map<string, number>();
+  for (const t of group.rows.flatMap((r) => r.tags)) freq.set(t, (freq.get(t) ?? 0) + 1);
+  const tags = [...freq.keys()].sort((a, b) => freq.get(b)! - freq.get(a)!);
   const rows = tag ? group.rows.filter((r) => r.tags.includes(tag)) : group.rows;
   const headId = `series-${group.id}`;
 
@@ -98,17 +97,23 @@ function SeriesSection({ group, attempts }: { group: Group; attempts: Attempt[] 
       ) : (
         <>
           {tags.length > 1 && (
-            <div class="filter" role="group" aria-label={`${group.title}をテーマで絞り込む`}>
-              <span class="filter-label">テーマ</span>
-              <button type="button" class="btn" aria-pressed={tag === ''} onClick={() => setTag('')}>
-                すべて
-              </button>
-              {tags.map((t) => (
-                <button type="button" class="btn" key={t} aria-pressed={tag === t} onClick={() => setTag(t === tag ? '' : t)}>
-                  {t}
+            <details class="filter-box">
+              <summary>
+                テーマで絞り込む
+                {tag ? <span class="filter-current">：{tag}（{rows.length}問）</span> : <span class="muted">（{tags.length}）</span>}
+              </summary>
+              <div class="filter" role="group" aria-label={`${group.title}をテーマで絞り込む`}>
+                <button type="button" class="btn" aria-pressed={tag === ''} onClick={() => setTag('')}>
+                  すべて
                 </button>
-              ))}
-            </div>
+                {tags.map((t) => (
+                  <button type="button" class="btn" key={t} aria-pressed={tag === t} onClick={() => setTag(t === tag ? '' : t)}>
+                    {t}
+                    {freq.get(t)! > 1 && <span class="filter-n num">{freq.get(t)}</span>}
+                  </button>
+                ))}
+              </div>
+            </details>
           )}
           <div class="table-scroll">
             <table class="grid list-table">
@@ -142,10 +147,12 @@ function ProblemRow({ row: r, status: s }: { row: Row; status: Status | null }) 
     <tr>
       <td class="c-round nowrap">{r.roundTitle}</td>
       <td class="c-title">
-        <a href={s?.resumeHref ?? r.href} class="list-title">
+        <a href={r.href} class="list-title">
           問{r.number}　{r.title}
         </a>
-        {r.sample && <span class="muted">（見本）</span>}
+        <a href={`${r.href}answer/`} class="key-link" aria-label={`問${r.number}の解答・解説`}>
+          解答・解説
+        </a>
       </td>
       <td class="c-tags tags">{r.tags.join('，')}</td>
       <td class="c-min num">{r.minutes}分</td>
@@ -153,8 +160,6 @@ function ProblemRow({ row: r, status: s }: { row: Row; status: Status | null }) 
       <td class="c-status nowrap">
         {!s ? (
           <span class="muted">…</span>
-        ) : s.kind === 'progress' ? (
-          <>途中（保存あり）</>
         ) : s.kind === 'graded' ? (
           <>
             採点済み<span class="muted num">　{fmtDate(s.lastDate!)}</span>

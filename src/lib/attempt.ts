@@ -1,21 +1,21 @@
 // 受験（1回分の解答と採点）の型と純粋関数
-import type { Question } from './schema.ts';
+import { partsOf, type Part, type Question } from './schema.ts';
 
 export type AnswerValue = string | string[] | Record<string, string>;
 export type Mark = 'o' | 'd' | 'x'; // ○ △ ×
 
+/** 採点の単位（Part）1つ分の採点。grades のキーは Part.key */
 export interface Grade {
   checks: boolean[]; // 採点の要点のチェック
   mark: Mark | null;
-  partial: number | null; // △のときの点数（null なら配点の半分）
-  auto?: boolean; // 自動で付けた印（選択式など）
+  auto?: boolean; // 自動で付けた印（字句・選択など）
 }
 
 export interface TimerState {
   limitMs: number;
   elapsedMs: number; // 一時停止までに経過した時間
   runningSince: number | null; // 計測中なら開始時刻（epoch ms）
-  lastBeat: number | null; // 計測中の最後の生存確認（強制終了への備え）
+  lastBeat: number | null; // 旧形式の名残（途中保存をしていたころ）。いまは使わない
 }
 
 /** シリーズ導入前の記録は "01/q1" の形。いまの "scenario/01/q1" に読み替える */
@@ -80,25 +80,12 @@ export function remaining(t: TimerState, now = Date.now()): number {
 }
 export function startTimer(t: TimerState, now = Date.now()): TimerState {
   if (t.runningSince !== null) return t;
-  return { ...t, runningSince: now, lastBeat: now };
+  return { ...t, runningSince: now };
 }
 export function pauseTimer(t: TimerState, now = Date.now()): TimerState {
   if (t.runningSince === null) return t;
   return { ...t, elapsedMs: elapsed(t, now), runningSince: null, lastBeat: null };
 }
-/**
- * ページを開き直したときの整理。計測中のまま閉じられていたら，最後の生存確認までを経過時間に足して一時停止にする。
- * （端末の再起動やタブの強制終了で，閉じていた間まで数えないため）
- */
-export function recoverTimer(t: TimerState): { timer: TimerState; recovered: boolean } {
-  if (t.runningSince === null) return { timer: t, recovered: false };
-  const until = t.lastBeat ?? t.runningSince;
-  return {
-    timer: { ...t, elapsedMs: t.elapsedMs + Math.max(0, until - t.runningSince), runningSince: null, lastBeat: null },
-    recovered: true,
-  };
-}
-
 /** 75:00 / -03:12 の形 */
 export function formatClock(ms: number): string {
   const neg = ms < 0;
@@ -130,17 +117,43 @@ export function isAnswered(v: AnswerValue | undefined): boolean {
 }
 
 // ---- 採点 ----
+// 採点は「採点の単位（Part）」ごとにする。ふつうは設問1つで1つ，空欄は1つずつ，順不同は1つずつ（schema.ts の partsOf）。
 
-export function scoreOf(q: Pick<Question, 'points'>, g: Grade | undefined): number | null {
-  if (!g || !g.mark) return null;
-  if (g.mark === 'o') return q.points;
-  if (g.mark === 'x') return 0;
-  const p = g.partial ?? q.points / 2;
-  return Math.min(q.points, Math.max(0, p));
+/** 採点の単位の解答を取り出す */
+export function answerOfPart(part: Part, v: AnswerValue | undefined): string {
+  if (v === undefined) return '';
+  const sub = part.key.split('#')[1];
+  if (sub === undefined) return typeof v === 'string' ? v : '';
+  if (Array.isArray(v)) return v[Number(sub) - 1] ?? '';
+  if (typeof v === 'object') return v[sub] ?? '';
+  return '';
 }
 
-export function defaultPartial(points: number): number {
-  return points / 2;
+export function scoreOfPart(part: Part, g: Grade | undefined): number | null {
+  if (!g || !g.mark) return null;
+  if (g.mark === 'o') return part.points;
+  if (g.mark === 'x') return 0;
+  return part.partialPoints ?? Math.floor(part.points / 2);
+}
+
+/** 設問の得点。採点していない単位が残っていれば null */
+export function scoreOfQuestion(q: Question, grades: Record<string, Grade>): number | null {
+  let sum = 0;
+  for (const p of partsOf(q)) {
+    const s = scoreOfPart(p, grades[p.key]);
+    if (s === null) return null;
+    sum += s;
+  }
+  return sum;
+}
+
+/** 設問全体の印（全部○→○，全部×→×，それ以外→△）。採点していない単位があれば null */
+export function markOfQuestion(q: Question, grades: Record<string, Grade>): Mark | null {
+  const marks = partsOf(q).map((p) => grades[p.key]?.mark ?? null);
+  if (marks.some((m) => m === null)) return null;
+  if (marks.every((m) => m === 'o')) return 'o';
+  if (marks.every((m) => m === 'x')) return 'x';
+  return 'd';
 }
 
 export interface Summary {
@@ -163,7 +176,7 @@ export function summarize(questions: Question[], attempt: Pick<Attempt, 'questio
   let graded = 0;
   for (const q of target) {
     max += q.points;
-    const s = scoreOf(q, attempt.grades[q.id]);
+    const s = scoreOfQuestion(q, attempt.grades);
     if (s !== null) {
       raw += s;
       graded++;
@@ -182,14 +195,17 @@ export function summarize(questions: Question[], attempt: Pick<Attempt, 'questio
   };
 }
 
-/** 要点のチェックから印を推定する（全部→○，一部→△，なし→×） */
-export function markFromChecks(checks: boolean[]): Mark {
+/**
+ * 要点のチェックから印を推定する（全部→○，一部→△，なし→×）。
+ * 順不同の1つ分は「要点のどれか1つ」を満たせば○（any）。
+ */
+export function markFromChecks(checks: boolean[], any = false): Mark {
   const n = checks.filter(Boolean).length;
   if (n === 0) return 'x';
-  return n === checks.length ? 'o' : 'd';
+  return any || n === checks.length ? 'o' : 'd';
 }
 
-/** 字句の比較用の正規化（全角・半角，空白，句読点の違いを無視） */
+/** 字句の比較用の正規化（全角・半角，大文字・小文字，空白，句読点の違いを無視） */
 export function normalizeWord(s: string): string {
   return s
     .normalize('NFKC')
@@ -197,26 +213,37 @@ export function normalizeWord(s: string): string {
     .toLowerCase();
 }
 
-/** 選択式と字句の完全一致だけ自動で印を付ける。付けられないものは null */
-export function autoGrade(q: Question, v: AnswerValue | undefined): Grade | null {
-  const n = q.keyPoints.length;
-  const make = (mark: Mark): Grade => ({ checks: Array(n).fill(mark === 'o'), mark, partial: null, auto: true });
-  if (q.type === 'choice' && typeof q.answer === 'string') {
-    if (typeof v !== 'string' || v === '') return make('x');
-    return make(v === q.answer ? 'o' : 'x');
-  }
-  if ((q.type === 'word' || q.type === 'short') && typeof q.answer === 'string' && typeof v === 'string') {
-    if (v.trim() === '') return make('x');
-    return normalizeWord(v) === normalizeWord(q.answer) ? make('o') : null;
-  }
-  if (q.type === 'blanks' && q.blanks && v && typeof v === 'object' && !Array.isArray(v)) {
-    const allShort = q.blanks.every((b) => !b.lines);
-    if (!allShort) return null;
-    const allRight = q.blanks.every((b) => normalizeWord(v[b.id] ?? '') === normalizeWord(b.answer));
-    return allRight ? make('o') : null;
-  }
-  if (!isAnswered(v)) return make('x');
+/** 字句・短答が解答例か別解と一致するか */
+export function matchesWord(part: Pick<Part, 'answer' | 'accept'>, v: string): boolean {
+  const n = normalizeWord(v);
+  return n !== '' && [part.answer, ...part.accept].some((a) => normalizeWord(a) === n);
+}
+
+/**
+ * 自動で付けられる印を付ける。字句・短答・選択は一致→○，それ以外→×。
+ * 記述は未解答だけ×，書いてあれば null（自分で採点する）。
+ */
+export function autoGrade(part: Part, v: string): Grade | null {
+  const n = part.keyPoints.length;
+  const make = (mark: Mark): Grade => ({ checks: Array(n).fill(mark === 'o'), mark, auto: true });
+  if (v.trim() === '') return make('x');
+  if (part.kind === 'choice') return make(v === part.answer ? 'o' : 'x');
+  if (part.kind === 'word' || part.kind === 'short') return make(matchesWord(part, v) ? 'o' : 'x');
   return null;
+}
+
+/** 受験のすべての単位に自動の印を付ける（すでに印があるものはそのまま） */
+export function autoGradeAll(questions: Question[], a: Pick<Attempt, 'questionIds' | 'answers' | 'grades'>): Record<string, Grade> {
+  const grades = { ...a.grades };
+  for (const q of questions) {
+    if (!a.questionIds.includes(q.id)) continue;
+    for (const p of partsOf(q)) {
+      if (grades[p.key]?.mark) continue;
+      const g = autoGrade(p, answerOfPart(p, a.answers[q.id]));
+      if (g) grades[p.key] = g;
+    }
+  }
+  return grades;
 }
 
 // ---- 色分け（緑＝よい，黄＝ふつう，赤＝だめ） ----

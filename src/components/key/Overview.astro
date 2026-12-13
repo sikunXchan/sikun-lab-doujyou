@@ -1,0 +1,28 @@
+---
+// 全体の解説（commentary.mdx）と配点表。解答・解説のページと採点画面で使う
+import { getEntry, render } from 'astro:content';
+import { bodyComponents } from '../body/index.ts';
+import { ScoreTable } from './QuestionView.tsx';
+import { withBase, type Problem } from '../../lib/problems.ts';
+
+interface Props {
+  problem: Problem;
+  open?: boolean; // 全体の解説を開いた状態で出すか
+}
+const { problem, open = false } = Astro.props;
+const entry = await getEntry('commentaries', problem.id);
+if (!entry) throw new Error(`content/series/${problem.id}/commentary.mdx がない`);
+Astro.locals.problem = { id: problem.id, targets: {} };
+const { Content } = await render(entry);
+---
+<details class="r-overview" open={open}>
+  <summary>出題趣旨と全体の解説</summary>
+  <div class="body-text commentary" data-size="m">
+    <Content components={bodyComponents} />
+  </div>
+</details>
+<details class="r-overview">
+  <summary>配点表</summary>
+  <ScoreTable questions={problem.questions} />
+  <p class="muted small">配点は本サイト独自のものです。採点の考え方は<a href={withBase('scoring/')}>採点基準・配点の方針</a>を参照してください。</p>
+</details>

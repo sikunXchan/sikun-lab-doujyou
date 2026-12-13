@@ -1,5 +1,6 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z } from 'zod';
 import { metaSchema, questionSetSchema, roundSchema, seriesSchema } from './lib/schema.ts';
 
 // content/series/scenario/01/q1/meta.yaml → id "scenario/01/q1"
@@ -15,4 +16,10 @@ export const collections = {
     schema: questionSetSchema,
   }),
   bodies: defineCollection({ loader: glob({ pattern: '*/*/*/body.mdx', base, generateId: dirId }) }),
+  commentaries: defineCollection({ loader: glob({ pattern: '*/*/*/commentary.mdx', base, generateId: dirId }) }),
+  // サイト全体のページ（content/pages/scoring.mdx → /scoring/）
+  pages: defineCollection({
+    loader: glob({ pattern: '*.mdx', base: './content/pages' }),
+    schema: z.object({ title: z.string(), updatedAt: z.coerce.date().optional() }),
+  }),
 };

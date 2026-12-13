@@ -463,3 +463,8 @@
   max-width: none;
   margin: 0 auto;
 }
+
+.answer-link {
+  margin: 4px 0 24px;
+  font-size: 0.9rem;
+}

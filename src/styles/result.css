@@ -202,24 +202,6 @@
   border-width: 2px;
   font-weight: 700;
 }
-.partial {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 8px;
-}
-.partial input {
-  width: 5em;
-  height: 36px;
-  padding: 0 8px;
-  border: 1px solid var(--ink-2);
-  border-radius: 0;
-  background: var(--white);
-  font: inherit;
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
-  color: var(--fair);
-}
 .r-fig {
   background: var(--white);
   padding: 16px;
@@ -242,10 +224,95 @@
 .r-overview {
   border-bottom: 1px solid var(--ink);
   padding: 0 0 16px;
-  margin: -16px 0 32px;
+  margin: 0 0 24px;
 }
 .r-overview summary {
   cursor: pointer;
   font-weight: 700;
   padding: 8px 0;
+}
+
+/* 空欄・順不同を1つずつ採点するときの区切り */
+.r-part {
+  margin-top: 16px;
+  padding: 4px 0 4px 12px;
+  border-left: 1px solid var(--rule);
+}
+.r-part-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ai);
+}
+.r-part-score {
+  margin-left: 8px;
+  font-size: 16px;
+}
+.r-accept {
+  margin: 6px 0 0 12px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.r-accept-label {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 0 6px;
+  border: 1px solid var(--rule);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.r-points {
+  margin: 0;
+  padding-left: 1.4em;
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.8;
+}
+.r-crit {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.r-criteria {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.r-criteria div {
+  display: grid;
+  grid-template-columns: 1.6em 1fr;
+  gap: 6px;
+  padding: 2px 0;
+}
+.r-criteria dt {
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.4;
+}
+.r-criteria dd {
+  margin: 0;
+}
+.r-wrong {
+  margin: 2px 0 0;
+  padding-left: 1.2em;
+}
+.r-overview .body-text {
+  margin-top: 8px;
+}
+.score-table td,
+.score-table th {
+  font-size: 13px;
+  vertical-align: top;
+}
+.score-table tfoot th {
+  text-align: left;
+}
+.key-note {
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+.key-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
 }

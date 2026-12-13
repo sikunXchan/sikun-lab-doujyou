@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 296" font-family="Hiragino Sans, 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif" role="img" aria-label="攻撃の流れと対策の対応">
+<rect width="760" height="296" fill="#FFFFFF"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6E6A63"/></marker></defs>
+<path d="M240 64H264" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M480 64H504" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M612 112V136H132V168" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M240 216H264" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<rect x="24" y="16" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="36" y="40" font-size="13" font-weight="600" fill="#1C1B19">① 初期侵入（10/5 9:12）</text>
+<text x="36" y="60" font-size="11.5" fill="#1C1B19">取引先を装ったメールの添付</text>
+<text x="36" y="76" font-size="11.5" fill="#1C1B19">ファイルでPC-Q12が感染</text>
+<text x="36" y="98" font-size="11.5" font-weight="600" fill="#22385C">対策：EDRによる検知と隔離</text>
+<rect x="264" y="16" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="276" y="40" font-size="13" font-weight="600" fill="#1C1B19">② 制御系への侵入（22:41）</text>
+<text x="276" y="60" font-size="11.5" fill="#1C1B19">保存されたqa-userのパスワード</text>
+<text x="276" y="76" font-size="11.5" fill="#1C1B19">でヒストリアンにRDP接続</text>
+<text x="276" y="98" font-size="11.5" font-weight="600" fill="#22385C">対策：制御系DMZと一方向転送</text>
+<rect x="504" y="16" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="516" y="40" font-size="13" font-weight="600" fill="#1C1B19">③ ツールの送込み（22:58）</text>
+<text x="516" y="60" font-size="11.5" fill="#1C1B19">SMBでscan.exeを書き込む</text>
+<text x="516" y="76" font-size="11.5" fill="#1C1B19">（FW2の項番1が許可）</text>
+<text x="516" y="98" font-size="11.5" font-weight="600" fill="#22385C">対策：ホワイトリスト型実行制御</text>
+<rect x="24" y="168" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="36" y="192" font-size="13" font-weight="600" fill="#1C1B19">④ 探索（10/6 2:14〜）</text>
+<text x="36" y="212" font-size="11.5" fill="#1C1B19">502/tcpを探索し，FC=43/14で</text>
+<text x="36" y="228" font-size="11.5" fill="#1C1B19">PLCの機器情報を読み出す</text>
+<text x="36" y="250" font-size="11.5" font-weight="600" fill="#22385C">対策：監視装置の常時監視</text>
+<rect x="264" y="168" width="216" height="96" rx="4" fill="#B3261E" fill-opacity="0.06" stroke="#B3261E" stroke-width="2"/>
+<text x="276" y="192" font-size="13" font-weight="600" fill="#1C1B19">⑤ 情報収集（2:21）</text>
+<text x="276" y="212" font-size="11.5" fill="#1C1B19">FC=3でPLC2の殺菌温度などの</text>
+<text x="276" y="228" font-size="11.5" fill="#1C1B19">設定値を読出し（書込みなし）</text>
+<text x="276" y="250" font-size="11.5" font-weight="600" fill="#22385C">対策：SCADA以外の書込みを通知</text>
+<rect x="504" y="168" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="516" y="192" font-size="13" font-weight="600" fill="#1C1B19">⑥ 残っていた別の経路</text>
+<text x="516" y="212" font-size="11.5" fill="#1C1B19">常時接続のリモート保守用</text>
+<text x="516" y="228" font-size="11.5" fill="#1C1B19">ルータから全機器に接続可能</text>
+<text x="516" y="250" font-size="11.5" font-weight="600" fill="#22385C">対策：申請・承認制と踏み台</text>
+<text x="24" y="286" font-size="11.5" fill="#1C1B19">注：⑥は今回の攻撃では使われていないが，同じ制御系LANに直接つながる経路である。</text>
+</svg>

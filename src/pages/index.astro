@@ -18,9 +18,8 @@ const groups: Group[] = (await loadSeries()).map((s) => ({
       number: p.meta.number,
       title: p.meta.title,
       tags: p.meta.tags,
-      minutes: p.meta.minutes,
+      minutes: p.meta.timeLimit,
       count: p.questions.length,
-      sample: p.meta.sample,
       href: p.href,
       questions: p.questions,
     })),
@@ -33,7 +32,7 @@ const groups: Group[] = (await loadSeries()).map((s) => ({
       <h1 class="home-logo">
         <img src={withBase('logo.webp')} alt="しくん道場" width="1200" height="353" fetchpriority="high" />
       </h1>
-      <p class="home-lead">オリジナル問題を時間を計って解き，解答例と照らして自己採点する演習サイトです。<br />解答と記録はこの端末のブラウザに保存されます。</p>
+      <p class="home-lead">オリジナル問題を時間を計って解き，解答例と照らして自己採点する演習サイトです。<br />解かずに解答・解説だけを読むこともできます。得点の記録はこの端末のブラウザに保存されます。</p>
     </header>
     <ProblemTable client:load groups={groups} historyHref={withBase('history/')} />
   </div>

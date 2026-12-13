@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="Hiragino Sans, 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif" role="img" aria-label="脆弱性の原因・被害・改修方針の対応">
+<rect width="760" height="380" fill="#FFFFFF"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6E6A63"/></marker></defs>
+<text x="132" y="30" font-size="13" font-weight="600" text-anchor="middle" fill="#1C1B19">原因（実装）</text>
+<text x="372" y="30" font-size="13" font-weight="600" text-anchor="middle" fill="#1C1B19">悪用された場合の被害</text>
+<text x="612" y="30" font-size="13" font-weight="600" text-anchor="middle" fill="#1C1B19">改修方針（表4）</text>
+<path d="M240 92H264" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M480 92H504" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M240 204H264" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M480 204H504" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M240 316H264" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M480 316H504" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<rect x="24" y="44" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="36" y="68" font-size="13" font-weight="600" fill="#1C1B19">SQLインジェクション</text>
+<text x="36" y="88" font-size="11.5" fill="#1C1B19">keyword，sortを文字列連結</text>
+<text x="36" y="104" font-size="11.5" fill="#1C1B19">でSQL文に埋め込む</text>
+<rect x="264" y="44" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="276" y="68" font-size="13" font-weight="600" fill="#1C1B19">会員情報の窃取</text>
+<text x="276" y="88" font-size="11.5" fill="#1C1B19">UNIONで全会員のメールを表示</text>
+<text x="276" y="104" font-size="11.5" fill="#1C1B19">並び順の違いで1文字ずつ取得</text>
+<rect x="504" y="44" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="516" y="68" font-size="13" font-weight="600" fill="#1C1B19">プレースホルダ＋許可リスト</text>
+<text x="516" y="88" font-size="11.5" fill="#1C1B19">sortは3種類の値だけ受け付ける</text>
+<text x="516" y="126" font-size="11.5" font-weight="600" fill="#22385C">保険：権限の限定，エラー非表示</text>
+<rect x="24" y="156" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="36" y="180" font-size="13" font-weight="600" fill="#1C1B19">格納型XSS</text>
+<text x="36" y="200" font-size="11.5" fill="#1C1B19">本文をc:outを使わずに出力</text>
+<text x="36" y="216" font-size="11.5" fill="#1C1B19">（brタグに変換していたため）</text>
+<rect x="264" y="156" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="276" y="180" font-size="13" font-weight="600" fill="#1C1B19">乗っ取り・管理画面の悪用</text>
+<text x="276" y="200" font-size="11.5" fill="#1C1B19">会員：メール変更→乗っ取り</text>
+<text x="276" y="216" font-size="11.5" fill="#1C1B19">運営者：管理画面を不正操作</text>
+<rect x="504" y="156" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="516" y="180" font-size="13" font-weight="600" fill="#1C1B19">出力時にエスケープ</text>
+<text x="516" y="200" font-size="11.5" fill="#1C1B19">改行はスタイルシートで表示</text>
+<text x="516" y="238" font-size="11.5" font-weight="600" fill="#22385C">保険：CSP script-src 'self'</text>
+<rect x="24" y="268" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="36" y="292" font-size="13" font-weight="600" fill="#1C1B19">アクセス制御の不備</text>
+<text x="36" y="312" font-size="11.5" fill="#1C1B19">注文の所有者を確認しない</text>
+<text x="36" y="328" font-size="11.5" fill="#1C1B19">注文IDは1ずつ増える連番</text>
+<rect x="264" y="268" width="216" height="96" rx="4" fill="#B3261E" fill-opacity="0.06" stroke="#B3261E" stroke-width="2"/>
+<text x="276" y="292" font-size="13" font-weight="600" fill="#1C1B19">他人の注文の閲覧（実害）</text>
+<text x="276" y="312" font-size="11.5" fill="#1C1B19">10/24にorderIdを列挙され</text>
+<text x="276" y="328" font-size="11.5" fill="#1C1B19">880件・937名分が漏えい</text>
+<rect x="504" y="268" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="516" y="292" font-size="13" font-weight="600" fill="#1C1B19">member_idを条件に追加</text>
+<text x="516" y="312" font-size="11.5" fill="#1C1B19">会員IDはセッションから取得</text>
+<text x="516" y="350" font-size="11.5" font-weight="600" fill="#22385C">補足：ランダムなIDだけでは不十分</text>
+</svg>

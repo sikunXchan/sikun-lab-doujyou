@@ -2,8 +2,9 @@
 // 自己採点の画面（?attempt=受験のid）
 import Base from '../../../../layouts/Base.astro';
 import SiteHead from '../../../../components/SiteHead.astro';
+import Overview from '../../../../components/key/Overview.astro';
 import ResultApp from '../../../../components/result/ResultApp.tsx';
-import { figureSvg, loadProblems, withBase, type Problem } from '../../../../lib/problems.ts';
+import { figureSvg, loadProblems, shortName, withBase, type Problem } from '../../../../lib/problems.ts';
 import '../../../../styles/pages.css';
 import '../../../../styles/practice.css';
 import '../../../../styles/result.css';
@@ -18,10 +19,7 @@ const figures: Record<string, string> = {};
 for (const q of problem.questions) {
   if (q.explanationFigure) figures[q.explanationFigure] = figureSvg(problem.id, q.explanationFigure) ?? '';
 }
-const overview = problem.meta.overview
-  ? { ...problem.meta.overview, svg: problem.meta.overview.figure ? figureSvg(problem.id, problem.meta.overview.figure) : undefined }
-  : undefined;
-const short = `${problem.roundTitle} 問${problem.meta.number}`;
+const short = shortName(problem);
 ---
 <Base title={`採点 ${short} ${problem.meta.title}（${problem.seriesTitle}）｜しくん道場`}>
   <div class="page result-page">
@@ -30,14 +28,13 @@ const short = `${problem.roundTitle} 問${problem.meta.number}`;
     <ResultApp
       client:load
       problemId={problem.id}
-      title={problem.meta.title}
       questions={problem.questions}
       figures={figures}
-      minutes={problem.meta.minutes}
-      intent={problem.meta.intent}
-      overview={overview}
       practiceHref={problem.href}
+      answerHref={`${problem.href}answer/`}
       historyHref={withBase('history/')}
-    />
+    >
+      <Overview problem={problem} />
+    </ResultApp>
   </div>
 </Base>

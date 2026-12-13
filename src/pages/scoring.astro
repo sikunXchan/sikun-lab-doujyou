@@ -1,0 +1,22 @@
+---
+// 採点基準・配点の方針（content/pages/scoring.mdx）
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SiteHead from '../components/SiteHead.astro';
+import '../styles/pages.css';
+import '../styles/body-text.css';
+
+const entry = await getEntry('pages', 'scoring');
+if (!entry) throw new Error('content/pages/scoring.mdx がない');
+const { Content } = await render(entry);
+const d = entry.data.updatedAt;
+---
+<Base title={`${entry.data.title}｜しくん道場`}>
+  <div class="page">
+    <SiteHead current="scoring" />
+    <article class="body-text doc-page" data-size="m">
+      <Content />
+      {d && <p class="muted small num">更新　{d.getFullYear()}/{d.getMonth() + 1}/{d.getDate()}</p>}
+    </article>
+  </div>
+</Base>

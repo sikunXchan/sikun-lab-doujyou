@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 376" font-family="Hiragino Sans, 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif" role="img" aria-label="三つの攻撃経路と対策の対応">
+<rect width="760" height="376" fill="#FFFFFF"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6E6A63"/></marker></defs>
+<text x="132" y="28" font-size="11.5" text-anchor="middle" font-weight="600" fill="#6E6A63">攻撃者の行動</text>
+<text x="372" y="28" font-size="11.5" text-anchor="middle" font-weight="600" fill="#6E6A63">悪用された弱点</text>
+<text x="612" y="28" font-size="11.5" text-anchor="middle" font-weight="600" fill="#6E6A63">対策</text>
+<path d="M240 86H264" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M480 86H504" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M240 198H264" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M480 198H504" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M240 310H264" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M480 310H504" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<rect x="24" y="40" width="216" height="92" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="36" y="64" font-size="13" font-weight="600" fill="#1C1B19">経路1：会員APIの悪用</text>
+<text x="36" y="86" font-size="11.5" fill="#1C1B19">体験会員のトークンのまま，</text>
+<text x="36" y="104" font-size="11.5" fill="#1C1B19">URLの会員番号を連番で変える</text>
+<text x="36" y="122" font-size="11.5" fill="#1C1B19">（約6万1千人分を取得）</text>
+<rect x="264" y="40" width="216" height="92" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="276" y="64" font-size="13" font-weight="600" fill="#B3261E">認可の不備（BOLA）</text>
+<text x="276" y="86" font-size="11.5" fill="#1C1B19">トークンのsubとURLの</text>
+<text x="276" y="104" font-size="11.5" fill="#1C1B19">会員番号を照合していない</text>
+<rect x="504" y="40" width="216" height="92" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="516" y="64" font-size="13" font-weight="600" fill="#22385C">照合処理の共通化</text>
+<text x="516" y="86" font-size="11.5" fill="#1C1B19">全APIで操作対象の会員を確認</text>
+<text x="516" y="104" font-size="11.5" fill="#1C1B19">メール変更時は再認証と通知</text>
+<rect x="24" y="152" width="216" height="92" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="36" y="176" font-size="13" font-weight="600" fill="#1C1B19">経路2：パスワードリスト攻撃</text>
+<text x="36" y="198" font-size="11.5" fill="#1C1B19">漏えいしたIDとパスワードで，</text>
+<text x="36" y="216" font-size="11.5" fill="#1C1B19">1IDに1回ずつ，702のIPから</text>
+<text x="36" y="234" font-size="11.5" fill="#1C1B19">（386件が成功）</text>
+<rect x="264" y="152" width="216" height="92" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="276" y="176" font-size="13" font-weight="600" fill="#B3261E">しきい値の単位のずれ</text>
+<text x="276" y="198" font-size="11.5" fill="#1C1B19">ロックはID単位，制限はIP単位</text>
+<text x="276" y="216" font-size="11.5" fill="#1C1B19">パスワードの使い回し</text>
+<rect x="504" y="152" width="216" height="92" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="516" y="176" font-size="13" font-weight="600" fill="#22385C">全体監視とパスキー</text>
+<text x="516" y="198" font-size="11.5" fill="#1C1B19">全体の失敗数・割合を監視</text>
+<text x="516" y="216" font-size="11.5" fill="#1C1B19">パスキー導入，パスワード削除</text>
+<text x="516" y="234" font-size="11.5" fill="#1C1B19">復旧手続の強化</text>
+<rect x="24" y="264" width="216" height="92" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="36" y="288" font-size="13" font-weight="600" fill="#1C1B19">経路3：トークンの悪用</text>
+<text x="36" y="310" font-size="11.5" fill="#1C1B19">認可コードの横取り，偽JWT，</text>
+<text x="36" y="328" font-size="11.5" fill="#1C1B19">他のサーバ向けトークンの転用</text>
+<text x="36" y="346" font-size="11.5" fill="#1C1B19">（診断で指摘）</text>
+<rect x="264" y="264" width="216" height="92" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="276" y="288" font-size="13" font-weight="600" fill="#B3261E">トークンの扱いの不備</text>
+<text x="276" y="310" font-size="11.5" fill="#1C1B19">PKCEなし，secretの埋込み</text>
+<text x="276" y="328" font-size="11.5" fill="#1C1B19">alg任せ，iss・aud未確認</text>
+<text x="276" y="346" font-size="11.5" fill="#1C1B19">有効期間30日，平文で保存</text>
+<rect x="504" y="264" width="216" height="92" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="516" y="288" font-size="13" font-weight="600" fill="#22385C">PKCEと検証項目の固定</text>
+<text x="516" y="310" font-size="11.5" fill="#1C1B19">S256のPKCE，HTTPSのURI</text>
+<text x="516" y="328" font-size="11.5" fill="#1C1B19">RS256固定，iss・audを確認</text>
+<text x="516" y="346" font-size="11.5" fill="#1C1B19">10分のトークンと安全な保存</text>
+</svg>

@@ -5,7 +5,7 @@ import { upgradeAttempt, type Attempt } from './attempt.ts';
 const gradeSchema = z.object({
   checks: z.array(z.boolean()),
   mark: z.enum(['o', 'd', 'x']).nullable(),
-  partial: z.number().nullable(),
+  partial: z.number().nullable().optional(), // 旧形式（△の点を手で入れていたころ）。いまは使わない
   auto: z.boolean().optional(),
 });
 

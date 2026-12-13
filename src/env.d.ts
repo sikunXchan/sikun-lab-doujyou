@@ -6,6 +6,7 @@ declare namespace App {
     problem?: {
       id: string;
       targets: Record<string, { id: string; label: string }>;
+      zoom?: boolean; // 図をタップで拡大できるか（演習画面だけ）
     };
   }
 }

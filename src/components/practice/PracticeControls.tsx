@@ -50,7 +50,7 @@ export default function PracticeControls(props: PracticeConfig) {
       </button>
       <dialog ref={dialog} class="submit-dialog" aria-labelledby="submit-title">
         <h2 id="submit-title" class="dialog-title">提出しますか</h2>
-        <p>提出すると解答は編集できなくなり，採点画面に移ります。</p>
+        <p>提出すると解答は編集できなくなり，採点画面に移ります。解答と得点はこの端末に記録されます。</p>
         {unanswered > 0 && <p class="muted">未入力の小問が {unanswered} 問あります。</p>}
         {rest < 0 && <p class="muted">制限時間を {formatClock(-rest)} 超えています。採点結果に「時間外の解答あり」と残ります。</p>}
         <div class="dialog-actions">
@@ -63,7 +63,10 @@ export default function PracticeControls(props: PracticeConfig) {
             disabled={submitting}
             onClick={async () => {
               setSubmitting(true);
-              await submit();
+              if (!(await submit())) {
+                setSubmitting(false);
+                dialog.current?.close();
+              }
             }}
           >
             提出する

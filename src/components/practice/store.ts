@@ -1,17 +1,9 @@
 // 演習画面の状態。ヘッダー（タイマー・提出）と解答欄は別の島なので，このモジュールの signal で共有する。
+// 解いている途中の解答は保存しない（ページを閉じると消える）。提出したときに1回だけ記録する。
 import { signal } from '@preact/signals';
 import { useEffect, useState } from 'preact/hooks';
-import {
-  createAttempt,
-  elapsed,
-  pauseTimer,
-  recoverTimer,
-  remaining,
-  startTimer,
-  type AnswerValue,
-  type Attempt,
-} from '../../lib/attempt.ts';
-import { attemptsFor, getAttempt, putAttempt, requestPersistence } from '../../lib/storage.ts';
+import { createAttempt, elapsed, isAnswered, pauseTimer, remaining, startTimer, type AnswerValue, type Attempt } from '../../lib/attempt.ts';
+import { getAttempt, putAttempt, requestPersistence } from '../../lib/storage.ts';
 
 export interface PracticeConfig {
   problemId: string;
@@ -25,12 +17,10 @@ export const attempt = signal<Attempt | null>(null);
 export const now = signal(Date.now());
 export const ready = signal(false);
 export const notice = signal<string | null>(null);
-export const saveState = signal<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
 let cfg: PracticeConfig | null = null;
 let initPromise: Promise<void> | null = null;
-let saveTimer: number | undefined;
-let dirty = false;
+let leaving = false;
 
 /**
  * 島の最初の描画（hydrate）を，サーバーで作ったHTMLと同じ状態でするためのもの。
@@ -49,85 +39,43 @@ export function config(): PracticeConfig {
   return cfg;
 }
 
+/** 復習モードの制限時間：配点に比例させる（1分単位で切り上げ，最低5分） */
+export function reviewLimitMs(c: Pick<PracticeConfig, 'points' | 'limitMs'>, ids: string[]): number {
+  const total = Object.values(c.points).reduce((s, p) => s + p, 0);
+  const pts = ids.reduce((s, id) => s + (c.points[id] ?? 0), 0);
+  const minutes = Math.max(5, Math.ceil(((c.limitMs / 60_000) * pts) / (total || 1)));
+  return minutes * 60_000;
+}
+
 export function initPractice(c: PracticeConfig): Promise<void> {
   if (initPromise) return initPromise;
   cfg = c;
   initPromise = (async () => {
     requestPersistence();
+    // 復習モード：?review=元の受験のid&q=1-1,2-3
     const url = new URL(location.href);
-    const id = url.searchParams.get('attempt');
-    let a: Attempt | undefined;
-    if (id) {
-      a = await getAttempt(id);
-      if (!a || a.problemId !== c.problemId) notice.value = '指定された回答が見つからないため，新しく始めます。';
-    }
-    if (!a) a = (await attemptsFor(c.problemId)).find((x) => x.status === 'in-progress');
-    if (a?.status === 'submitted') {
-      location.replace(`${c.resultHref}?attempt=${encodeURIComponent(a.id)}`);
-      return;
-    }
-    if (a) {
-      const { timer, recovered } = recoverTimer(a.timer);
-      a = { ...a, timer };
-      if (recovered) {
-        notice.value = '前回は計測中のまま閉じられたため，タイマーを一時停止しています。';
-        await putAttempt(a);
-      } else if (a.timer.elapsedMs > 0) {
-        notice.value = '途中から再開します。タイマーは一時停止中です。';
-      }
-      attempt.value = a;
+    const parentId = url.searchParams.get('review');
+    const qs = (url.searchParams.get('q') ?? '').split(',').filter((id) => c.questionIds.includes(id));
+    if (parentId && qs.length) {
+      const parent = await getAttempt(parentId).catch(() => undefined);
+      attempt.value = createAttempt(c.problemId, qs, reviewLimitMs(c, qs), {
+        mode: 'review',
+        parentId: parent?.problemId === c.problemId ? parentId : undefined,
+      });
     }
     ready.value = true;
-    startClock();
-    window.addEventListener('pagehide', onLeave);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') flushSave(true);
+    window.setInterval(() => (now.value = Date.now()), 1000);
+    // 入力があるのにページを離れようとしたら確かめる（途中の解答は保存しないため）
+    window.addEventListener('beforeunload', (e) => {
+      const a = attempt.value;
+      if (leaving || !a || a.status === 'submitted') return;
+      if (Object.values(a.answers).some((v) => isAnswered(v))) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
     });
   })();
   return initPromise;
-}
-
-function startClock() {
-  let beat = 0;
-  window.setInterval(() => {
-    now.value = Date.now();
-    const a = attempt.value;
-    if (a && a.timer.runningSince !== null && ++beat % 5 === 0) {
-      // 5秒ごとに生存確認を保存する（強制終了されても，そこまでを経過時間にする）
-      attempt.value = { ...a, timer: { ...a.timer, lastBeat: Date.now() } };
-      scheduleSave(0);
-    }
-  }, 1000);
-}
-
-function onLeave() {
-  // ページを離れたら一時停止する（戻ったときに閉じていた間を数えない）
-  const a = attempt.value;
-  if (a && a.status === 'in-progress' && a.timer.runningSince !== null) {
-    attempt.value = { ...a, timer: pauseTimer(a.timer), updatedAt: Date.now() };
-  }
-  flushSave(true);
-}
-
-function scheduleSave(delay = 300) {
-  dirty = true;
-  window.clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => flushSave(), delay);
-}
-
-export async function flushSave(force = false): Promise<void> {
-  window.clearTimeout(saveTimer);
-  const a = attempt.value;
-  if (!a || (!dirty && !force)) return;
-  dirty = false;
-  saveState.value = 'saving';
-  try {
-    await putAttempt(a);
-    saveState.value = 'saved';
-  } catch {
-    saveState.value = 'error';
-    dirty = true;
-  }
 }
 
 function ensureAttempt(): Attempt {
@@ -136,27 +84,22 @@ function ensureAttempt(): Attempt {
     const c = config();
     a = createAttempt(c.problemId, c.questionIds, c.limitMs);
     attempt.value = a;
-    // URLに受験のidを付けておく（再読み込みで同じ受験に戻る）
-    const url = new URL(location.href);
-    url.searchParams.set('attempt', a.id);
-    history.replaceState(null, '', url);
   }
   return a;
 }
 
-function update(fn: (a: Attempt) => Attempt, delay = 300) {
+function update(fn: (a: Attempt) => Attempt) {
   const a = ensureAttempt();
   attempt.value = { ...fn(a), updatedAt: Date.now() };
-  scheduleSave(delay);
 }
 
 export function start(): void {
-  update((a) => ({ ...a, timer: startTimer(a.timer) }), 0);
+  update((a) => ({ ...a, timer: startTimer(a.timer) }));
   notice.value = null;
 }
 
 export function pause(): void {
-  update((a) => ({ ...a, timer: pauseTimer(a.timer) }), 0);
+  update((a) => ({ ...a, timer: pauseTimer(a.timer) }));
 }
 
 export function isRunning(): boolean {
@@ -175,19 +118,20 @@ export function setAnswer(qid: string, value: AnswerValue): void {
   if (notice.value) notice.value = null;
 }
 
-export async function submit(): Promise<void> {
+/** 提出：ここで初めて記録を保存し，採点画面へ移る */
+export async function submit(): Promise<boolean> {
   const a = ensureAttempt();
   const t = Date.now();
   const timer = pauseTimer(a.timer, t);
-  attempt.value = {
-    ...a,
-    timer,
-    status: 'submitted',
-    submittedAt: t,
-    durationMs: elapsed(timer, t),
-    updatedAt: t,
-  };
-  dirty = true;
-  await flushSave(true);
+  const done: Attempt = { ...a, timer, status: 'submitted', submittedAt: t, durationMs: elapsed(timer, t), updatedAt: t };
+  try {
+    await putAttempt(done);
+  } catch {
+    notice.value = '記録を保存できませんでした。ブラウザの設定（プライベートモードなど）を確認してください。';
+    return false;
+  }
+  attempt.value = done;
+  leaving = true;
   location.href = `${config().resultHref}?attempt=${encodeURIComponent(a.id)}`;
+  return true;
 }

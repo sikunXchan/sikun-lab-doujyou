@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" font-family="Hiragino Sans, 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif" role="img" aria-label="攻撃の流れと再発防止策の対応">
+<rect width="760" height="280" fill="#FFFFFF"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6E6A63"/></marker></defs>
+<path d="M240 64H264" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M480 64H504" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M612 112V136H132V168" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M240 216H264" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M480 216H504" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<rect x="24" y="16" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="36" y="40" font-size="13" font-weight="600" fill="#1C1B19">① 名称の調査</text>
+<text x="36" y="60" font-size="11.5" fill="#1C1B19">体験版のapp.pkgを展開し，</text>
+<text x="36" y="76" font-size="11.5" fill="#1C1B19">名称と正規のコードを入手</text>
+<text x="36" y="98" font-size="11.5" font-weight="600" fill="#22385C">対策：スコープ，組織名の登録</text>
+<rect x="264" y="16" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="276" y="40" font-size="13" font-weight="600" fill="#1C1B19">② 不正な版の登録（11/9）</text>
+<text x="276" y="60" font-size="11.5" fill="#1C1B19">公開リポジトリに同じ名称の</text>
+<text x="276" y="76" font-size="11.5" fill="#1C1B19">9.0.1を登録</text>
+<text x="276" y="98" font-size="11.5" font-weight="600" fill="#22385C">対策：RMでの取得の制限</text>
+<rect x="504" y="16" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="516" y="40" font-size="13" font-weight="600" fill="#1C1B19">③ ビルドでの取込み（11/10）</text>
+<text x="516" y="60" font-size="11.5" fill="#1C1B19">npm-allが版の一覧を統合し，</text>
+<text x="516" y="76" font-size="11.5" fill="#1C1B19">最も大きい9.0.1を選択</text>
+<text x="516" y="98" font-size="11.5" font-weight="600" fill="#22385C">対策：npm ci，ハッシュ値の固定</text>
+<rect x="24" y="168" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="36" y="192" font-size="13" font-weight="600" fill="#1C1B19">④ シークレットの窃取</text>
+<text x="36" y="212" font-size="11.5" fill="#1C1B19">postinstallが環境変数を送信し，</text>
+<text x="36" y="228" font-size="11.5" fill="#1C1B19">DIST_API_KEYが流出</text>
+<text x="36" y="250" font-size="11.5" font-weight="600" fill="#22385C">対策：スクリプト無効化，OIDC</text>
+<rect x="264" y="168" width="216" height="96" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="276" y="192" font-size="13" font-weight="600" fill="#1C1B19">⑤ 署名・配布（11/12〜）</text>
+<text x="276" y="212" font-size="11.5" fill="#1C1B19">不正なコードを含む成果物に</text>
+<text x="276" y="228" font-size="11.5" fill="#1C1B19">正規の署名を付与して配布</text>
+<text x="276" y="250" font-size="11.5" font-weight="600" fill="#22385C">対策：ビルド環境の分離</text>
+<rect x="504" y="168" width="216" height="96" rx="4" fill="#B3261E" fill-opacity="0.06" stroke="#B3261E" stroke-width="2"/>
+<text x="516" y="192" font-size="13" font-weight="600" fill="#1C1B19">⑥ 顧客環境での実行</text>
+<text x="516" y="212" font-size="11.5" fill="#1C1B19">起動時に情報を送信し，</text>
+<text x="516" y="228" font-size="11.5" fill="#1C1B19">応答に含まれるコードを実行</text>
+<text x="516" y="250" font-size="11.5" font-weight="600" fill="#22385C">対策：SBOMで特定，顧客への通知</text>
+</svg>

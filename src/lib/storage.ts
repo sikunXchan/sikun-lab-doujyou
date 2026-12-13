@@ -25,8 +25,9 @@ export async function deleteAttempt(id: string): Promise<void> {
   await del(id, attemptsStore);
 }
 
+/** 提出した記録の一覧（新しい順）。以前の版が保存していた「途中の解答」は含めない */
 export async function listAttempts(): Promise<Attempt[]> {
-  const all = (await values<Attempt>(attemptsStore)).map(upgradeAttempt);
+  const all = (await values<Attempt>(attemptsStore)).filter((a) => a.status === 'submitted').map(upgradeAttempt);
   return all.sort((a, b) => b.createdAt - a.createdAt);
 }
 

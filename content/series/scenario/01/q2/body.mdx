@@ -1,0 +1,220 @@
+K社は，従業員280名の通信販売会社であり，健康食品と生活雑貨を自社のECサイト（以下，Kサイトという）で販売している。Kサイトの会員数は約35万人であり，会員は，氏名，住所，電話番号，メールアドレス，生年月日及びパスワードを登録して利用する。クレジットカード決済は決済代行会社のP社に委託しており，カード番号はP社の決済画面で入力されるので，K社はカード番号を保持していない。
+
+Kサイトは，EC事業部システム課（以下，システム課という）が自社で開発し，運用している。システム課では，B課長の下でC主任が開発リーダーを務めている。また，K社の情報セキュリティ推進室には，情報処理安全確保支援士（登録セキスペ）のHさんが所属しており，開発時のセキュリティレビューなどを支援している。
+
+## 〔Kサイトの構成〕
+Kサイトのシステム構成を図1に示す。
+
+<Figure n="1" src="fig1.svg" title="Kサイトのシステム構成（抜粋）" />
+
+<Note>注記　FW：ファイアウォール</Note>
+
+Webサーバは，ブラウザとの間のHTTPS通信を終端し，リクエストをAPサーバ1又はAPサーバ2に振り分ける。APサーバでは，Javaで開発したWebアプリケーション（以下，Kアプリという）が動作しており，Kアプリは，DBサーバ上のデータベース（以下，KDBという）にアクセスする。Kアプリは，KDBの全てのテーブルに対して全ての操作が可能なDBアカウントでKDBに接続している。Kアプリで処理されなかった例外が発生した場合，APサーバは，例外のメッセージとスタックトレースを含むエラー画面をブラウザに返す設定になっている。
+
+Kアプリは，ログイン画面で認証に成功した会員について，セッションに会員IDを保存し，セッションIDをCookie（以下，KSIDという）でブラウザに渡す。KSIDにはSecure属性を付与している。
+
+管理画面は，運営担当者が受注管理，会員情報の参照及びレビューの承認を行うための画面である。Webサーバでは，/admin/ で始まるURLへのアクセスを，社内LANのIPアドレスからだけ許可している。
+
+Kサイトの主な機能を表1に，KDBの主なテーブルを表2に示す。
+
+<TableTitle n="1">Kサイトの主な機能（抜粋）</TableTitle>
+
+| 機能 | URL | 概要 |
+| --- | --- | --- |
+| 商品検索 | /search | キーワード（パラメータkeyword）と並び順（パラメータsort）を指定して，販売中の商品を検索する。並び順は，画面のプルダウンメニューで"新着順"，"価格の安い順"，"価格の高い順"から選択し，選択に応じて item_id DESC，price ASC，price DESC のいずれかがsortの値として送信される。 |
+| 商品詳細 | /item | 商品の情報と，承認済みのレビューを表示する。ログインせずに閲覧できる。 |
+| レビュー投稿 | /review/post | ログイン中の会員が，商品のレビュー（評価，タイトル及び本文）を投稿する。投稿されたレビューは承認待ちとなり，運営担当者が管理画面のレビュー承認画面で内容を確認して承認すると，商品詳細画面に表示される。 |
+| 注文詳細 | /mypage/order | ログイン中の会員が，パラメータorderIdで指定した自分の注文の詳細（注文者の氏名，電話番号及びメールアドレス，届け先の氏名，住所及び電話番号，購入商品，金額，支払方法）を表示する。 |
+| 会員情報変更 | /mypage/profile | ログイン中の会員が，メールアドレス，住所及び電話番号を変更する。パスワードの変更だけは，現在のパスワードの入力を求める。 |
+| パスワード再設定 | /password/reset | パスワードを忘れた会員が登録済みのメールアドレスを入力すると，そのメールアドレスにパスワード再設定用のURLが送られる。このURLにアクセスすると，新しいパスワードを設定できる。 |
+
+注文IDは，注文を受け付けるたびに1ずつ増える7桁の数字である。Kアプリは，注文を受け付けると，注文詳細画面のURL（例：`https://shop.k-tsuhan.example.jp/mypage/order?orderId=1093527`）を記載した注文確認メールを会員に送信する。
+
+<TableTitle n="2">KDBの主なテーブル（抜粋）</TableTitle>
+
+| テーブル名 | 主な列（データ型） |
+| --- | --- |
+| items | item_id（数値），name（文字列），price（数値），stock（数値），status（文字列。販売中の商品は'ON_SALE'） |
+| members | member_id（文字列），email（文字列），password_hash（文字列），name（文字列），address（文字列），tel（文字列） |
+| orders | order_id（数値），member_id（文字列），ship_name（文字列），ship_address（文字列），ship_tel（文字列），total（数値），ordered_at（日時） |
+| reviews | review_id（数値），item_id（数値），member_id（文字列），rating（数値），title（文字列），body（文字列），approved（真偽値），posted_at（日時） |
+
+## 〔脆弱性診断の実施〕
+K社は，毎年1回，外部の診断会社であるL社にKサイトの脆弱性診断（以下，診断という）を依頼している。今年の診断は，11月9日から11月13日までの夜間に，本番環境に対して実施された。L社は，診断用端末（IPアドレス 198.51.100.77）から，K社が診断用に作成した二つの会員アカウント（会員IDがT0000001のテスト会員A，及び会員IDがT0000002のテスト会員B）を用いて診断を行った。管理画面については，L社の依頼によって，運営担当者が社内LANのPCでレビュー承認画面を表示し，L社が投稿したレビューの表示結果を確認した。
+
+L社から提出された報告書のうち，検出された脆弱性の一覧を表3に示す。
+
+<TableTitle n="3">検出された脆弱性（抜粋）</TableTitle>
+
+| 項番 | 対象機能 | 脆弱性 | 危険度 | 検出の状況 |
+| --- | --- | --- | --- | --- |
+| 1 | 商品検索 | SQLインジェクション | 高 | keywordにシングルクォート（'）を入力するとエラー画面が表示された。また，sortに細工した値を入力すると，入力した条件式の真偽に応じて検索結果の並び順が変化した。 |
+| 2 | レビュー投稿 | クロスサイトスクリプティング（格納型） | 高 | レビューの本文に入力したスクリプトが，承認前にはレビュー承認画面で，承認後には商品詳細画面で実行された。 |
+| 3 | 注文詳細 | アクセス制御の不備 | 高 | テスト会員Aでログインした状態で，orderIdの値をテスト会員Bの注文IDに変更すると，テスト会員Bの注文詳細が表示された。 |
+| 4 | ログイン | セッション管理の不備 | 中 | ログインの前後でKSIDの値が変わらない。 |
+| 5 | 全機能 | エラー情報の露出 | 低 | 処理中に例外が発生すると，例外のメッセージとスタックトレースがエラー画面に表示される。 |
+
+B課長は，C主任とHさんに，表3の各項番について原因を分析し，改修方針を検討するよう指示した。
+
+## 〔商品検索機能の調査〕
+商品検索機能のソースコードの抜粋を図2に，L社が診断で送信したリクエストとその結果を図3に示す。
+
+<Log n="2" title="商品検索機能のソースコード（抜粋）">
+
+```java
+ 1  public class ItemSearchServlet extends HttpServlet {
+ 2    @Override
+ 3    protected void doGet(HttpServletRequest req, HttpServletResponse res)
+ 4        throws ServletException, IOException {
+ 5      String keyword = req.getParameter("keyword");
+ 6      String sort = req.getParameter("sort");
+ 7      if (keyword == null) keyword = "";
+ 8      if (sort == null) sort = "item_id DESC";
+ 9      String sql = "SELECT item_id, name, price, stock FROM items"
+10          + " WHERE status = 'ON_SALE' AND name LIKE '%" + keyword + "%'"
+11          + " ORDER BY " + sort;
+12      try (Connection con = ds.getConnection();
+13           Statement st = con.createStatement();
+14           ResultSet rs = st.executeQuery(sql)) {
+15        List<Item> items = new ArrayList<>();
+16        while (rs.next()) {
+17          items.add(new Item(rs.getLong(1), rs.getString(2),
+18                             rs.getInt(3), rs.getInt(4)));
+19        }
+20        req.setAttribute("items", items);
+21        req.getRequestDispatcher("/WEB-INF/jsp/search.jsp").forward(req, res);
+22      } catch (SQLException e) {
+23        throw new ServletException("SQL error: " + sql, e);
+24      }
+25    }
+26  }
+```
+
+</Log>
+
+<Note>注記1　ds は，KDBへの接続を提供するデータソースである。<br />注記2　search.jsp は，Item の2番目の値（商品名）と3番目の値（価格）を検索結果として表示する。</Note>
+
+<Log n="3" title="L社が送信したリクエストとその結果（抜粋）">
+
+```text
+No.1 リクエスト：GET /search?keyword='&sort=item_id DESC
+     結果　　　：ステータスコード500。エラー画面に次の内容が表示された。
+       javax.servlet.ServletException: SQL error: SELECT item_id, name, price, stock
+       FROM items WHERE status = 'ON_SALE' AND name LIKE '%'%' ORDER BY item_id DESC
+       Caused by: java.sql.SQLSyntaxErrorException: unterminated quoted string
+         at ItemSearchServlet.doGet(ItemSearchServlet.java:14)
+         …
+
+No.2 リクエスト：GET /search?keyword=タオル&sort=(CASE WHEN 1=1 THEN price ELSE stock END)
+     結果　　　：ステータスコード200。検索結果が価格の安い順に表示された。
+
+No.3 リクエスト：GET /search?keyword=タオル&sort=(CASE WHEN 1=2 THEN price ELSE stock END)
+     結果　　　：ステータスコード200。検索結果が在庫数の少ない順に表示された。
+
+No.4 リクエスト：GET /search?keyword=タオル&sort=(CASE WHEN (SELECT SUBSTRING(email,1,1)
+                 FROM members WHERE member_id='T0000002')='t' THEN price ELSE stock END)
+     結果　　　：ステータスコード200。検索結果が価格の安い順に表示された。
+```
+
+</Log>
+
+<Note>注記　リクエストは，URLエンコードを復号した形で示している。SUBSTRING(x,m,n) は，文字列xのm文字目からn文字を取り出す関数である。</Note>
+
+C主任は，図2の10行目でkeywordの値が，11行目でsortの値が，そのままSQL文に連結されていることを確認した。KDBのDBMSは，"-- "（ハイフン2個と空白）から行末までを注釈として扱うので，例えば，keywordに<Blank id="a" />を入力すると，検索結果の商品名の欄に全会員のメールアドレスが表示されてしまう。
+
+また，sortについては，No.2〜No.4の結果から，攻撃者がmembersテーブルの任意の値を取得できることが分かった。C主任は，<U n="1">sortの値は画面のプルダウンメニューで選択されたものしか送信されないので，任意の値が入力されることはない</U>と考えていたが，Hさんは，この考えは誤りであると指摘した。さらに，Hさんは，KアプリのDBアカウントには全ての操作が可能な権限があるので，SQLインジェクションによって情報を窃取されるだけでなく，データを改ざん又は削除されるおそれもあると説明した。
+
+## 〔レビュー投稿機能の調査〕
+L社が診断で送信したレビュー投稿のリクエストを図4に，Kアプリのレビューの保存処理及び商品詳細画面の表示処理の抜粋を図5に示す。
+
+<Log n="4" title="レビュー投稿のリクエスト">
+
+```http
+POST /review/post HTTP/1.1
+Host: shop.k-tsuhan.example.jp
+Cookie: KSID=3f9c0a7e5d214b8c9e1f6a2b7c4d8e05
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 91
+
+itemId=20417&rating=5&title=test&body=%3Cscript%3Ealert%28document.domain%29%3C%2Fscript%3E
+```
+
+</Log>
+
+<Log n="5" title="レビューの保存処理及び商品詳細画面の表示処理（抜粋）">
+
+```text
+［ReviewPostServlet.java（保存処理）］
+31      String title = req.getParameter("title");
+32      String body = req.getParameter("body");
+33      // 改行を画面に反映するため，改行をbrタグに変換して保存する
+34      body = body.replace("\r\n", "<br>");
+35      reviewDao.insert(itemId, memberId, rating, title, body);
+
+［item.jsp（商品詳細画面）］
+52  <c:forEach var="rv" items="${reviews}">
+53    <div class="review">
+54      <p class="rv-title"><c:out value="${rv.title}" /></p>
+55      <p class="rv-rating">評価：<c:out value="${rv.rating}" /></p>
+56      <p class="rv-body">${rv.body}</p>
+57      <p class="rv-date"><c:out value="${rv.postedAt}" /></p>
+58    </div>
+59  </c:forEach>
+```
+
+</Log>
+
+<Note>注記1　c:out タグは，value属性に指定した値の中の ＜，＞，＆，'，" を文字参照に変換して出力する。一方，JSPの中に直接記述した "$" で始まる式（EL式）の値は，変換されずにそのまま出力される。<br />注記2　管理画面のレビュー承認画面も，レビューの本文を item.jsp と同じ方法で出力している。</Note>
+
+C主任は，図5の表示処理のうち，診断で入力したスクリプトがそのまま出力された箇所を特定した。C主任によると，レビューの本文は改行をbrタグに変換して保存しているので，c:out タグを使うとbrタグまで文字参照に変換されて改行が表示されなくなることから，その箇所だけ c:out タグを使わなかったということであった。
+
+C主任は，"KSIDには，Secure属性に加えて<Blank id="b" />属性も付与しているので，スクリプトから document.cookie でKSIDの値を読み取ることはできない。セッションIDが盗まれないのであれば，項番2の危険度は高くないのではないか"と考えた。しかし，Hさんは，<Blank id="b" />属性を付与していても，<U n="2">攻撃用のスクリプトを含むレビューを会員が閲覧しただけで，その会員のアカウントが乗っ取られるおそれがある</U>と説明した。
+
+さらに，Hさんは，<U n="3">項番2のスクリプトがレビュー承認画面でも実行されたこと</U>を重く見た。レビュー承認画面は承認前のレビューを表示するので，承認の手続によってこの攻撃を防ぐことはできない。
+
+## 〔注文詳細機能の調査〕
+C主任が注文詳細機能のソースコードを確認したところ，Kアプリは，orderIdの値を，プレースホルダを用いたSQL文 `SELECT * FROM orders WHERE order_id = ?` に設定して注文を検索し，該当する注文があればその内容を表示していた。SQLインジェクション対策はされていたが，検索した注文がログイン中の会員のものであるかどうかを確認していなかった。注文IDは連番なので，orderIdの値を変えながらアクセスすれば，他の会員の注文詳細を次々に閲覧できる。
+
+Hさんは，診断より前に項番3の脆弱性が悪用されていないかを確認するために，APサーバのアクセスログを調査した。アクセスログには，リクエストごとに，日時，送信元IPアドレス，セッションに保存された会員ID，リクエスト行及びステータスコードが記録され，90日間保存されている。Hさんは，注文詳細へのアクセスのうち，アクセスログの会員IDと，ordersテーブルの当該注文のmember_idとが異なるものを全て抽出した。抽出結果を図6に示す。
+
+<Log n="6" title="注文詳細へのアクセスのうち，会員IDと注文のmember_idが異なるもの">
+
+```text
+日時                 送信元IPアドレス  会員ID    リクエスト行                                  ステータス
+2026-10-24 01:12:03  203.0.113.18      M0210457  GET /mypage/order?orderId=1061200 HTTP/1.1  200
+2026-10-24 01:12:04  203.0.113.18      M0210457  GET /mypage/order?orderId=1061201 HTTP/1.1  200
+2026-10-24 01:12:05  203.0.113.18      M0210457  GET /mypage/order?orderId=1061202 HTTP/1.1  200
+          （中略）
+2026-10-24 01:26:44  203.0.113.18      M0210457  GET /mypage/order?orderId=1062079 HTTP/1.1  200
+2026-11-10 22:05:31  198.51.100.77     T0000001  GET /mypage/order?orderId=1088415 HTTP/1.1  200
+2026-11-10 22:06:02  198.51.100.77     T0000001  GET /mypage/order?orderId=1088416 HTTP/1.1  200
+```
+
+</Log>
+
+<Note>注記　中略部分は，送信元IPアドレス及び会員IDが直前の行と同じで，orderIdが直前の行より1大きいアクセスが，約1秒間隔で続いている。ステータスコードは全て200である。</Note>
+
+M0210457は，10月23日に登録された会員であり，注文の実績はなかった。また，登録されたメールアドレスは，既に存在しないものになっていた。11月10日のアクセスは，L社がテスト会員Aでテスト会員Bの注文を閲覧したものであった。
+
+閲覧された注文の注文者及び届け先を合わせた個人データの本人の数は937名であった。個人情報保護法では，個人データの漏えい等が発生し，個人の権利利益を害するおそれが大きい一定の事態に該当する場合には，個人情報保護委員会への報告及び本人への通知が義務付けられている。B課長とHさんは，<U n="4">本人の数は1,000人以下であったが，個人情報保護委員会への報告が必要である</U>と判断した。また，B課長は，改修が完了するまで注文詳細機能を停止した。
+
+## 〔改修方針の検討〕
+C主任とHさんは，表3の各項番について改修方針を検討した。検討した改修方針を表4に示す。
+
+<TableTitle n="4">改修方針</TableTitle>
+
+| 項番 | 改修方針 |
+| --- | --- |
+| 1 | (a) 図2の9〜10行目のSQL文を，keywordの値を埋め込む箇所をプレースホルダにした `… AND name LIKE ?` に変更し，Statement に代えて PreparedStatement を用いる。プレースホルダには，setString メソッドで<Blank id="c" />を設定する。<br />(b) <U n="5">sortの値については，プレースホルダを用いずに</U>，new，price_asc，price_desc の3種類の値だけを受け付け，それぞれに対応する ORDER BY 句の文字列（item_id DESC，price ASC，price DESC）をKアプリ内で選択してSQL文に連結する。それ以外の値の場合は item_id DESC を用いる。<br />(c) KアプリのDBアカウントの権限を，Kアプリが必要とするテーブルに対する必要な操作だけに限定する。 |
+| 2 | (a) レビューの本文は，改行をbrタグに変換せずにKDBに保存する。表示の際は，c:out タグで本文をエスケープして出力し，改行はスタイルシートの指定によって表示する。既存のレビューについては，本文中のbrタグを改行に置き換える。<br />(b) レビュー承認画面も(a)と同様に改修する。<br />(c) 全ての画面のHTTPレスポンスに，ヘッダ "<Blank id="d" />: script-src 'self'" を付与する。 |
+| 3 | 注文を検索するSQL文を `SELECT * FROM orders WHERE order_id = ? AND` <Blank id="e" /> に変更し，二つ目のプレースホルダには<Blank id="f" />を設定する。該当する注文がない場合はエラー画面を表示する。 |
+| 4 | ログインに成功した時点で新しいセッションIDを発行し，ログイン前のセッションIDを無効にする。 |
+| 5 | エラー画面には定型のメッセージだけを表示し，例外の詳細はAPサーバのログファイルに記録する。 |
+
+項番2の(a)について，C主任は，当初，レビューの本文を保存する時点でエスケープし，エスケープ済みの文字列をKDBに保存する方法を考えた。しかし，Hさんは，出力先によって必要なエスケープの方法が異なることに加えて，<U n="6">保存時にエスケープする方法では，項番2の脆弱性が解消されないレビューが残る</U>と指摘した。そこで，エスケープは出力時に行うことにした。
+
+項番2の(c)は，エスケープ漏れがあった場合にもスクリプトの実行を防ぐための保険的な対策である。ただし，Kサイトの既存の画面には，script要素の中に直接記述したスクリプトや，"カートに入れる"ボタンの onclick 属性に記述したスクリプトがあるので，<U n="7">(c)を導入する前に，既存の画面を改修する必要がある</U>。
+
+項番3について，C主任は，<U n="8">注文IDを推測が困難なランダムな値に変更すれば，表4の項番3の改修は不要になる</U>と考えた。しかし，Hさんは，ランダムな値への変更だけでは不十分であり，表4の項番3の改修は必須であると説明した。
+
+B課長は，表4の改修方針を承認し，改修後にL社による再診断を受けることにした。

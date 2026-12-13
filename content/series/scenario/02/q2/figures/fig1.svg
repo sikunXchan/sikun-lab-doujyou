@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 532" font-family="Hiragino Sans, 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif" role="img" aria-label="千葉工場のネットワーク構成（抜粋）">
+<rect width="760" height="532" fill="#FFFFFF"/>
+<path d="M200 38H296" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<path d="M380 60V92" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<path d="M380 192V216" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<path d="M380 252V316" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<path d="M430 332H560" fill="none" stroke="#1C1B19" stroke-width="1" stroke-dasharray="4 3"/>
+<path d="M100 388V436" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<path d="M176 458H216" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<rect x="40" y="16" width="160" height="44" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="120" y="35" font-size="13" text-anchor="middle" fill="#1C1B19">本社</text>
+<text x="120" y="52" font-size="11.5" text-anchor="middle" fill="#1C1B19">（FWなど）</text>
+<ellipse cx="380" cy="38" rx="84" ry="22" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="380" y="42" font-size="13" text-anchor="middle" fill="#1C1B19">広域イーサネット</text>
+<rect x="200" y="92" width="536" height="100" fill="none" stroke="#1C1B19" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="216" y="112" font-size="13" font-weight="600" fill="#1C1B19">事務系LAN（10.10.0.0/16）</text>
+<rect x="216" y="128" width="150" height="44" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="291" y="155" font-size="13" text-anchor="middle" fill="#1C1B19">生産管理サーバ</text>
+<rect x="382" y="128" width="150" height="44" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="457" y="155" font-size="13" text-anchor="middle" fill="#1C1B19">ファイルサーバ</text>
+<rect x="548" y="128" width="172" height="44" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="634" y="147" font-size="13" text-anchor="middle" fill="#1C1B19">業務PC</text>
+<text x="634" y="164" font-size="11.5" text-anchor="middle" fill="#1C1B19">（PC-Q12など）</text>
+<rect x="330" y="216" width="100" height="36" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="380" y="239" font-size="13" text-anchor="middle" fill="#1C1B19">FW2</text>
+<rect x="200" y="284" width="536" height="216" fill="none" stroke="#1C1B19" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="720" y="304" font-size="13" font-weight="600" text-anchor="end" fill="#1C1B19">制御系LAN（192.168.10.0/24）</text>
+<rect x="330" y="316" width="100" height="32" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="380" y="337" font-size="13" text-anchor="middle" fill="#1C1B19">L2SW</text>
+<text x="495" y="325" font-size="11.5" text-anchor="middle" fill="#1C1B19">ミラーポート</text>
+<rect x="560" y="316" width="140" height="32" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="630" y="337" font-size="13" text-anchor="middle" fill="#1C1B19">監視装置</text>
+<rect x="216" y="372" width="114" height="40" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="273" y="397" font-size="13" text-anchor="middle" fill="#1C1B19">SCADAサーバ</text>
+<rect x="346" y="372" width="114" height="40" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="403" y="397" font-size="13" text-anchor="middle" fill="#1C1B19">ヒストリアン</text>
+<rect x="476" y="372" width="114" height="40" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="533" y="397" font-size="13" text-anchor="middle" fill="#1C1B19">EWS</text>
+<rect x="606" y="372" width="114" height="40" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="663" y="397" font-size="13" text-anchor="middle" fill="#1C1B19">HMI1〜3</text>
+<rect x="216" y="436" width="114" height="44" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="273" y="455" font-size="13" text-anchor="middle" fill="#1C1B19">リモート</text>
+<text x="273" y="472" font-size="13" text-anchor="middle" fill="#1C1B19">保守用ルータ</text>
+<rect x="346" y="436" width="114" height="44" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="403" y="463" font-size="13" text-anchor="middle" fill="#1C1B19">PLC1</text>
+<rect x="476" y="436" width="114" height="44" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="533" y="463" font-size="13" text-anchor="middle" fill="#1C1B19">PLC2</text>
+<rect x="606" y="436" width="114" height="44" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="663" y="463" font-size="13" text-anchor="middle" fill="#1C1B19">PLC3</text>
+<rect x="30" y="344" width="140" height="44" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="100" y="371" font-size="13" text-anchor="middle" fill="#1C1B19">L社の保守拠点</text>
+<ellipse cx="100" cy="458" rx="76" ry="22" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="100" y="462" font-size="13" text-anchor="middle" fill="#1C1B19">インターネット</text>
+<text x="100" y="500" font-size="11.5" text-anchor="middle" fill="#1C1B19">インターネットVPN</text>
+<text x="100" y="516" font-size="11.5" text-anchor="middle" fill="#1C1B19">（常時接続）</text>
+</svg>

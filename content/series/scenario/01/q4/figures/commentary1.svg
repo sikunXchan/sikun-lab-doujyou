@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 312" font-family="Hiragino Sans, 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif" role="img" aria-label="攻撃の流れと対策の対応">
+<rect width="760" height="312" fill="#FFFFFF"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6E6A63"/></marker></defs>
+<path d="M240 66H264" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M480 66H504" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M612 116V142H132V176" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M240 226H264" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<path d="M480 226H504" fill="none" stroke="#6E6A63" stroke-width="1.25" marker-end="url(#ar)"/>
+<rect x="24" y="16" width="216" height="100" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="36" y="40" font-size="13" text-anchor="start" font-weight="600" fill="#1C1B19">① パスワードの窃取（11/24）</text>
+<text x="36" y="60" font-size="11.5" text-anchor="start" fill="#1C1B19">偽のサインイン画面で</text>
+<text x="36" y="76" font-size="11.5" text-anchor="start" fill="#1C1B19">利用者IDとパスワードを入力</text>
+<text x="36" y="100" font-size="11.5" text-anchor="start" font-weight="600" fill="#22385C">対策：パスキーへの移行</text>
+<rect x="264" y="16" width="216" height="100" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="276" y="40" font-size="13" text-anchor="start" font-weight="600" fill="#1C1B19">② MFA疲労攻撃（23:41〜）</text>
+<text x="276" y="60" font-size="11.5" text-anchor="start" fill="#1C1B19">通知を39回送り付け，SMSで</text>
+<text x="276" y="76" font-size="11.5" text-anchor="start" fill="#1C1B19">促して0時5分に承認させる</text>
+<text x="276" y="100" font-size="11.5" text-anchor="start" font-weight="600" fill="#22385C">対策：番号照合，準拠端末に限定</text>
+<rect x="504" y="16" width="216" height="100" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="516" y="40" font-size="13" text-anchor="start" font-weight="600" fill="#1C1B19">③ 隠蔽・永続化（0:08〜）</text>
+<text x="516" y="60" font-size="11.5" text-anchor="start" fill="#1C1B19">受信トレイルール，外部転送，</text>
+<text x="516" y="76" font-size="11.5" text-anchor="start" fill="#1C1B19">攻撃者の端末を認証方式に追加</text>
+<text x="516" y="100" font-size="11.5" text-anchor="start" font-weight="600" fill="#22385C">対策：転送禁止，SSPRの強化</text>
+<rect x="24" y="176" width="216" height="100" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="36" y="200" font-size="13" text-anchor="start" font-weight="600" fill="#1C1B19">④ 同意フィッシング（0:24〜）</text>
+<text x="36" y="220" font-size="11.5" text-anchor="start" fill="#1C1B19">なりすましメールで社員を</text>
+<text x="36" y="236" font-size="11.5" text-anchor="start" fill="#1C1B19">DocuView Syncに同意させる</text>
+<text x="36" y="260" font-size="11.5" text-anchor="start" font-weight="600" fill="#22385C">対策：同意の管理者承認制</text>
+<rect x="264" y="176" width="216" height="100" rx="4" fill="none" stroke="#1C1B19" stroke-width="1"/>
+<text x="276" y="200" font-size="13" text-anchor="start" font-weight="600" fill="#1C1B19">⑤ 情報の窃取（0:41〜10:16）</text>
+<text x="276" y="220" font-size="11.5" text-anchor="start" fill="#1C1B19">SaaS-Cの案件情報，SaaS-Gの</text>
+<text x="276" y="236" font-size="11.5" text-anchor="start" fill="#1C1B19">メールとファイルを読み取る</text>
+<text x="276" y="260" font-size="11.5" text-anchor="start" font-weight="600" fill="#22385C">対策：SaaSのセッションの連動失効</text>
+<rect x="504" y="176" width="216" height="100" rx="4" fill="#B3261E" fill-opacity="0.06" stroke="#B3261E" stroke-width="2"/>
+<text x="516" y="200" font-size="13" text-anchor="start" font-weight="600" fill="#1C1B19">⑥ 再奪取（10:52）</text>
+<text x="516" y="220" font-size="11.5" text-anchor="start" fill="#1C1B19">リセット後も，追加した端末で</text>
+<text x="516" y="236" font-size="11.5" text-anchor="start" fill="#1C1B19">SSPRを通過してサインイン</text>
+<text x="516" y="260" font-size="11.5" text-anchor="start" font-weight="600" fill="#22385C">封じ込め：認証方式の削除</text>
+<text x="24" y="300" font-size="11.5" text-anchor="start" fill="#1C1B19">パスワードのリセット（9:35）だけでは，③〜⑥で攻撃者が得たセッション，トークン，ルール，認証方式は残る。</text>
+</svg>

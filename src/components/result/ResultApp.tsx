@@ -1,35 +1,30 @@
-// 自己採点の画面。小問ごとに「自分の解答」「解答例」「採点の要点」「解説」を縦に並べ，○△×で点を付ける
+// 自己採点の画面。設問ごとに「自分の解答」「解答例」「採点の要点・基準」「解説」を縦に並べ，○△×で点を付ける。
+// 空欄が複数ある設問や順不同の設問は，1つずつ採点する。
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  autoGrade,
-  createAttempt,
-  defaultPartial,
+  autoGradeAll,
   formatDuration,
   markClass,
-  markFromChecks,
+  markOfQuestion,
   markSymbol,
   rateClass,
-  scoreOf,
   summarize,
-  type AnswerValue,
   type Attempt,
   type Grade,
-  type Mark,
 } from '../../lib/attempt.ts';
 import type { Question } from '../../lib/schema.ts';
 import { attemptsFor, getAttempt, putAttempt, requestPersistence } from '../../lib/storage.ts';
-import { groupQuestions, subLabel } from '../practice/AnswerPanel.tsx';
+import { fmtPoint, groupQuestions, QuestionView } from '../key/QuestionView.tsx';
 
 interface Props {
   problemId: string;
-  title: string;
   questions: Question[];
   figures: Record<string, string>;
-  minutes: number;
   practiceHref: string;
+  answerHref: string;
   historyHref: string;
-  intent?: string;
-  overview?: { title: string; text?: string; svg?: string };
+  children?: ComponentChildren; // 全体の解説・配点表（サーバーで作ったHTML）
 }
 
 const fmtDateTime = (t: number) => {
@@ -38,13 +33,15 @@ const fmtDateTime = (t: number) => {
   return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
-function emptyGrade(q: Question): Grade {
-  return { checks: Array(q.keyPoints.length).fill(false), mark: null, partial: null };
-}
-
 export default function ResultApp(props: Props) {
   const [a, setA] = useState<Attempt | null | undefined>(undefined);
   const saveTimer = useRef<number | undefined>(undefined);
+
+  const withGrades = (cur: Attempt, grades: Record<string, Grade>): Attempt => {
+    const next = { ...cur, grades, updatedAt: Date.now() };
+    const s = summarize(props.questions, next);
+    return { ...next, gradedAt: s.complete ? (cur.gradedAt ?? Date.now()) : undefined };
+  };
 
   useEffect(() => {
     (async () => {
@@ -56,18 +53,9 @@ export default function ResultApp(props: Props) {
         setA(null);
         return;
       }
-      // 選択式など，自動で判定できる小問に印を付けておく（採点前のものだけ）
-      const grades = { ...found.grades };
-      let changed = false;
-      for (const q of props.questions) {
-        if (!found.questionIds.includes(q.id) || grades[q.id]?.mark) continue;
-        const g = autoGrade(q, found.answers[q.id]);
-        if (g) {
-          grades[q.id] = g;
-          changed = true;
-        }
-      }
-      if (changed) {
+      // 字句・選択など，自動で判定できるものに印を付けておく（印がまだないものだけ）
+      const grades = autoGradeAll(props.questions, found);
+      if (Object.keys(grades).length !== Object.keys(found.grades).length) {
         found = withGrades(found, grades);
         await putAttempt(found);
       }
@@ -75,15 +63,9 @@ export default function ResultApp(props: Props) {
     })();
   }, []);
 
-  const withGrades = (cur: Attempt, grades: Record<string, Grade>): Attempt => {
-    const next = { ...cur, grades, updatedAt: Date.now() };
-    const s = summarize(props.questions, next);
-    return { ...next, gradedAt: s.complete ? (cur.gradedAt ?? Date.now()) : undefined };
-  };
-
-  const setGrade = (q: Question, g: Grade) => {
+  const setGrade = (key: string, g: Grade) => {
     if (!a) return;
-    const next = withGrades(a, { ...a.grades, [q.id]: g });
+    const next = withGrades(a, { ...a.grades, [key]: g });
     setA(next);
     window.clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(() => putAttempt(next), 200);
@@ -92,28 +74,23 @@ export default function ResultApp(props: Props) {
   if (a === undefined) return <p class="muted">読み込み中…</p>;
   if (a === null)
     return (
-      <p>
-        採点できる回答がありません。<a href={props.practiceHref}>演習画面</a>で解いて提出してください。
-      </p>
+      <>
+        <p>
+          採点できる記録がありません。<a href={props.practiceHref}>演習画面</a>で解いて提出してください。解かずに解答を見るときは
+          <a href={props.answerHref}>解答・解説</a>へ。
+        </p>
+        {props.children}
+      </>
     );
 
   const targets = props.questions.filter((q) => a.questionIds.includes(q.id));
   const s = summarize(props.questions, a);
   const overtime = Math.max(0, (a.durationMs ?? 0) - a.timer.limitMs);
   const reviewIds = targets.filter((q) => {
-    const m = a.grades[q.id]?.mark;
+    const m = markOfQuestion(q, a.grades);
     return m === 'x' || m === 'd';
   });
-
-  const retry = async (ids: string[], mode: 'normal' | 'review') => {
-    const total = props.questions.reduce((t, q) => t + q.points, 0);
-    const pts = props.questions.filter((q) => ids.includes(q.id)).reduce((t, q) => t + q.points, 0);
-    // 復習モードの制限時間は配点に比例させる（1分単位で切り上げ）
-    const minutes = mode === 'normal' ? props.minutes : Math.max(5, Math.ceil((props.minutes * pts) / total));
-    const n = createAttempt(props.problemId, ids, minutes * 60_000, { mode, parentId: a.id });
-    await putAttempt(n);
-    location.href = `${props.practiceHref}?attempt=${n.id}`;
-  };
+  const reviewHref = `${props.practiceHref}?review=${encodeURIComponent(a.id)}&q=${reviewIds.map((q) => q.id).join(',')}`;
 
   return (
     <div class="result">
@@ -161,7 +138,7 @@ export default function ResultApp(props: Props) {
         )}
         <nav class="r-index" aria-label="小問の一覧">
           {targets.map((q) => {
-            const m = a.grades[q.id]?.mark;
+            const m = markOfQuestion(q, a.grades);
             return (
               <a href={`#r-${q.id}`} key={q.id} class="r-index-item">
                 <span class="r-index-label">{q.label.replace('設問', '')}</span>
@@ -172,24 +149,7 @@ export default function ResultApp(props: Props) {
         </nav>
       </section>
 
-      {(props.intent || props.overview) && (
-        <details class="r-overview">
-          <summary>出題趣旨と全体の解説</summary>
-          {props.intent && (
-            <div class="r-block">
-              <h3 class="r-h">出題趣旨</h3>
-              <Paras text={props.intent} />
-            </div>
-          )}
-          {props.overview && (
-            <div class="r-block">
-              <h3 class="r-h">{props.overview.title}</h3>
-              {props.overview.svg && <div class="r-fig" dangerouslySetInnerHTML={{ __html: props.overview.svg }} />}
-              {props.overview.text && <Paras text={props.overview.text} />}
-            </div>
-          )}
-        </details>
-      )}
+      {props.children}
 
       {groupQuestions(targets).map((g) => (
         <section class="r-group" key={g.major}>
@@ -198,250 +158,36 @@ export default function ResultApp(props: Props) {
             {g.group && <span class="q-group-text">{g.group}</span>}
           </h2>
           {g.items.map((q) => (
-            <GradeBlock
+            <QuestionView
               key={q.id}
               q={q}
-              value={a.answers[q.id]}
-              grade={a.grades[q.id] ?? emptyGrade(q)}
-              overtime={a.overtimeQids.includes(q.id)}
               figure={q.explanationFigure ? props.figures[q.explanationFigure] : undefined}
-              onChange={(g) => setGrade(q, g)}
+              grading={{ answer: a.answers[q.id], grades: a.grades, overtime: a.overtimeQids.includes(q.id), onChange: setGrade }}
             />
           ))}
         </section>
       ))}
 
       <div class="actions">
-        <button type="button" class="btn" onClick={() => retry(props.questions.map((q) => q.id), 'normal')}>
+        <a class="btn" href={props.practiceHref}>
           もう一度解く
-        </button>
-        <button type="button" class="btn" disabled={!s.complete || reviewIds.length === 0} onClick={() => retry(reviewIds.map((q) => q.id), 'review')}>
-          ×と△の小問だけ解き直す（{reviewIds.length}問）
-        </button>
+        </a>
+        {s.complete && reviewIds.length > 0 ? (
+          <a class="btn" href={reviewHref}>
+            ×と△の小問だけ解き直す（{reviewIds.length}問）
+          </a>
+        ) : (
+          <button type="button" class="btn" disabled>
+            ×と△の小問だけ解き直す（{reviewIds.length}問）
+          </button>
+        )}
         <a class="btn" href={props.historyHref}>
           履歴へ
         </a>
       </div>
       <p class="muted" aria-live="polite">
-        採点は入力のたびに保存されます。途中でやめても，後から続きができます。
+        採点は付けるたびに保存されます。途中でやめても，履歴から続きを採点できます。
       </p>
     </div>
-  );
-}
-
-function Paras(props: { text: string }) {
-  return (
-    <>
-      {props.text
-        .trim()
-        .split(/\n+/)
-        .map((para, i) => (
-          <p class="r-expl" key={i}>
-            {para}
-          </p>
-        ))}
-    </>
-  );
-}
-
-const fmtPoint = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
-
-function MyAnswer(props: { q: Question; value: AnswerValue | undefined }) {
-  const { q, value } = props;
-  const empty = <span class="muted">（未入力）</span>;
-  const text = (s: string | undefined) => (s && s.trim() ? <span class="r-text">{s}</span> : empty);
-  if (q.type === 'blanks') {
-    const v = (value && typeof value === 'object' && !Array.isArray(value) ? value : {}) as Record<string, string>;
-    return (
-      <dl class="r-blanks">
-        {q.blanks!.map((b) => (
-          <div key={b.id}>
-            <dt>［　{b.id}　］</dt>
-            <dd>{text(v[b.id])}</dd>
-          </div>
-        ))}
-      </dl>
-    );
-  }
-  if (q.unordered) {
-    const v = Array.isArray(value) ? value : [];
-    return (
-      <ol class="r-list">
-        {Array.from({ length: q.unordered }, (_, i) => (
-          <li key={i}>{text(v[i])}</li>
-        ))}
-      </ol>
-    );
-  }
-  if (q.type === 'choice') {
-    const c = q.choices!.find((x) => x.key === value);
-    return c ? (
-      <span class="r-text">
-        {c.key}　{c.text}
-      </span>
-    ) : (
-      empty
-    );
-  }
-  return text(typeof value === 'string' ? value : undefined);
-}
-
-function ModelAnswer(props: { q: Question }) {
-  const { q } = props;
-  if (q.type === 'blanks')
-    return (
-      <dl class="r-blanks">
-        {q.blanks!.map((b) => (
-          <div key={b.id}>
-            <dt>［　{b.id}　］</dt>
-            <dd class="r-text">
-              {b.answer}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    );
-  if (Array.isArray(q.answer))
-    return (
-      <ol class="r-list">
-        {q.answer.map((x, i) => (
-          <li key={i} class="r-text">
-            {x}
-          </li>
-        ))}
-      </ol>
-    );
-  if (q.type === 'choice') {
-    const c = q.choices!.find((x) => x.key === q.answer);
-    return (
-      <span class="r-text">
-        {q.answer}
-        {c ? `　${c.text}` : ''}
-      </span>
-    );
-  }
-  return <span class="r-text">{q.answer}</span>;
-}
-
-function GradeBlock(props: {
-  q: Question;
-  value: AnswerValue | undefined;
-  grade: Grade;
-  overtime: boolean;
-  figure?: string;
-  onChange: (g: Grade) => void;
-}) {
-  const { q, grade } = props;
-  const score = scoreOf(q, grade);
-  const setMark = (m: Mark) => props.onChange({ ...grade, mark: m, auto: false });
-  const toggle = (i: number) => {
-    const checks = grade.checks.slice();
-    while (checks.length < q.keyPoints.length) checks.push(false);
-    checks[i] = !checks[i];
-    props.onChange({ ...grade, checks, mark: markFromChecks(checks), auto: false });
-  };
-  const partial = grade.partial ?? defaultPartial(q.points);
-  const marks: [Mark, string][] = [
-    ['o', '満点'],
-    ['d', '部分点'],
-    ['x', '0点'],
-  ];
-
-  return (
-    <section class="r-q" id={`r-${q.id}`} aria-labelledby={`rl-${q.id}`}>
-      <header class="r-q-head">
-        <h3 id={`rl-${q.id}`} class="q-label">
-          <span class="visually-hidden">{q.label}</span>
-          <span aria-hidden="true">{subLabel(q)}</span>
-          <span class="q-points muted num">配点 {q.points}点</span>
-        </h3>
-        <span class="r-q-score num" aria-label={`得点 ${score ?? '未採点'}`}>
-          {score === null ? <span class="muted">未採点</span> : <span class={`score ${markClass(grade.mark)}`}>{fmtPoint(score)}点</span>}
-        </span>
-      </header>
-      {q.prompt && <p class="q-prompt">{q.prompt}</p>}
-
-      <div class="r-block">
-        <h4 class="r-h">
-          自分の解答{props.overtime && <span class="r-tag">時間外の入力あり</span>}
-        </h4>
-        <div class="r-mine">
-          <MyAnswer q={q} value={props.value} />
-        </div>
-      </div>
-      <div class="r-block">
-        <h4 class="r-h">解答例</h4>
-        <div class="r-model">
-          <ModelAnswer q={q} />
-        </div>
-      </div>
-      {q.keyPoints.length > 0 && (
-        <div class="r-block">
-          <h4 class="r-h">採点の要点</h4>
-          <ul class="r-checks">
-            {q.keyPoints.map((k, i) => (
-              <li key={i}>
-                <label>
-                  <input type="checkbox" checked={!!grade.checks[i]} onChange={() => toggle(i)} />
-                  <span>{k}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <div class="r-block r-marking">
-        <h4 class="r-h" id={`rm-${q.id}`}>
-          採点{grade.auto && grade.mark && <span class="r-tag">自動で判定</span>}
-        </h4>
-        <div class="marks" role="group" aria-labelledby={`rm-${q.id}`}>
-          {marks.map(([m, name]) => (
-            <button
-              type="button"
-              key={m}
-              class={`mark-btn ${grade.mark === m ? markClass(m) : ''}`}
-              aria-pressed={grade.mark === m}
-              aria-label={`${markSymbol(m)} ${name}`}
-              onClick={() => setMark(m)}
-            >
-              {markSymbol(m)}
-            </button>
-          ))}
-          {grade.mark === 'd' && (
-            <label class="partial">
-              <span>部分点</span>
-              <input
-                type="number"
-                inputMode="decimal"
-                min={0}
-                max={q.points}
-                step={0.5}
-                value={partial}
-                onInput={(e) => {
-                  const v = Number(e.currentTarget.value);
-                  if (!Number.isNaN(v)) props.onChange({ ...grade, partial: Math.min(q.points, Math.max(0, v)) });
-                }}
-              />
-              <span class="muted">／{q.points}点</span>
-            </label>
-          )}
-        </div>
-      </div>
-      {(q.explanation || props.figure) && (
-        <div class="r-block">
-          <h4 class="r-h">解説</h4>
-          {q.explanation &&
-            q.explanation
-              .trim()
-              .split(/\n+/)
-              .map((para, i) => (
-                <p class="r-expl" key={i}>
-                  {para}
-                </p>
-              ))}
-          {props.figure && <div class="r-fig" dangerouslySetInnerHTML={{ __html: props.figure }} />}
-        </div>
-      )}
-    </section>
   );
 }

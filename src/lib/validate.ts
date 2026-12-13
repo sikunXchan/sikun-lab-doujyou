@@ -16,7 +16,8 @@ export interface BodyIndex {
 export function indexBody(mdx: string): BodyIndex {
   const idx: BodyIndex = { underlines: [], blanks: [], figures: [], tables: [] };
   const re = /<(U|Blank|Figure|Log|TableTitle)\b([^>]*)>/g;
-  for (const m of mdx.matchAll(re)) {
+  const text = mdx.replace(/```[\s\S]*?```/g, ''); // コードブロックの中は数えない
+  for (const m of text.matchAll(re)) {
     const [, tag, attrs] = m;
     const attr = (name: string) => attrs.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
     if (tag === 'U') idx.underlines.push(Number(attr('n')));
@@ -35,6 +36,7 @@ export interface ProblemFiles {
   meta: unknown;
   questions: unknown;
   body: string;
+  commentary: string; // commentary.mdx（全体の解説）
   figureFiles: string[];
 }
 
@@ -67,17 +69,26 @@ export function validateProblem(p: ProblemFiles): ValidationResult & { meta?: Me
   const qNum = Number(p.qFolder.replace(/^q/, ''));
   if (!/^q\d+$/.test(p.qFolder)) errors.push(`${at('')}：問のフォルダ名は q1, q2 … にする`);
   if (meta.number !== qNum) errors.push(`${at('meta.yaml')}：number: ${meta.number} がフォルダ名 ${p.qFolder} と合わない`);
+  if (meta.round !== Number(p.roundFolder)) errors.push(`${at('meta.yaml')}：round: ${meta.round} がフォルダ名 ${p.roundFolder} と合わない`);
   const expectedId = `r${p.roundFolder}-q${qNum}`;
+  if (meta.id !== expectedId) errors.push(`${at('meta.yaml')}：id は "${expectedId}" にする（いまは "${meta.id}"）`);
   if (set.id !== expectedId) errors.push(`${at('questions.yaml')}：id は "${expectedId}" にする（いまは "${set.id}"）`);
+  if (set.totalPoints !== undefined && set.totalPoints !== meta.totalPoints)
+    errors.push(`${at('questions.yaml')}：totalPoints が meta.yaml と違う`);
 
-  if (meta.overview?.figure && !p.figureFiles.includes(meta.overview.figure))
-    errors.push(`${at('meta.yaml')}：overview.figure "${meta.overview.figure}" が figures/ にない`);
+  // 全体の解説の図
+  for (const f of indexBody(p.commentary).figures) {
+    if (f.kind === 'Figure' && (!f.src || !p.figureFiles.includes(f.src)))
+      errors.push(`${at('commentary.mdx')}：図 src="${f.src}" が figures/ にない`);
+  }
 
   // 本文の番号
   const body = indexBody(p.body);
   if (!isSeq(body.underlines)) errors.push(`${at('body.mdx')}：下線の番号が1から順に並んでいない（${body.underlines.join(', ')}）`);
-  const blankOrder = body.blanks.map((b) => b.charCodeAt(0) - 96);
-  if (!isSeq(blankOrder)) errors.push(`${at('body.mdx')}：空欄が a から順に並んでいない（${body.blanks.join(', ')}）`);
+  // 同じ空欄を2か所に置いてよい。初めて出る順に a, b, c … になっていればよい
+  const blankIds = [...new Set(body.blanks)];
+  const blankOrder = blankIds.map((b) => b.charCodeAt(0) - 96);
+  if (!isSeq(blankOrder)) errors.push(`${at('body.mdx')}：空欄が a から順に並んでいない（${blankIds.join(', ')}）`);
   const figNs = body.figures.map((f) => f.n);
   if (!isSeq(figNs)) errors.push(`${at('body.mdx')}：図の番号（Figure と Log の通し番号）が1から順に並んでいない（${figNs.join(', ')}）`);
   if (!isSeq(body.tables)) errors.push(`${at('body.mdx')}：表の番号が1から順に並んでいない（${body.tables.join(', ')}）`);
@@ -89,7 +100,7 @@ export function validateProblem(p: ProblemFiles): ValidationResult & { meta?: Me
   // 参照できる名前
   const refNames = new Set<string>([
     ...body.underlines.map((n) => `u${n}`),
-    ...body.blanks.map((b) => `blank-${b}`),
+    ...blankIds.map((b) => `blank-${b}`),
     ...figNs.map((n) => `fig${n}`),
     ...body.tables.map((n) => `table${n}`),
   ]);
@@ -106,13 +117,16 @@ export function validateProblem(p: ProblemFiles): ValidationResult & { meta?: Me
     const major = Number(majorS);
     const minor = minorS === undefined ? 0 : Number(minorS);
     const expectLabel = minorS === undefined ? `設問${major}` : `設問${major}(${minor})`;
-    if (q.label !== expectLabel) errors.push(`${where}：id "${q.id}" なら label は "${expectLabel}" にする`);
+    // 小問が1つだけの設問は "5-1" でも label "設問5" でよい
+    const onlyChild = minor === 1 && qs.filter((x) => x.id.split('-')[0] === majorS).length === 1;
+    if (q.label !== expectLabel && !(onlyChild && q.label === `設問${major}`))
+      errors.push(`${where}：id "${q.id}" なら label は "${expectLabel}" にする`);
     if (major === prevMajor) {
       if (prevMinor === 0 || minor !== prevMinor + 1)
         errors.push(`${where}：小問の番号がずれている（前が ${prevMinor ? `${prevMajor}-${prevMinor}` : prevMajor}）`);
     } else if (major === prevMajor + 1) {
       if (minor > 1) errors.push(`${where}：設問${major} の最初の小問は (1) にする`);
-      if (!q.group) warnings.push(`${where}：設問${major} の最初の小問に group（「〔…〕について答えよ。」）がない`);
+      if (minor === 1 && !q.group && q.label !== `設問${major}`) warnings.push(`${where}：設問${major} の最初の小問に group（「〔…〕について答えよ。」）がない`);
     } else {
       errors.push(`${where}：設問の番号がずれている（前が 設問${prevMajor}）`);
     }
@@ -135,8 +149,10 @@ export function validateProblem(p: ProblemFiles): ValidationResult & { meta?: Me
       blankOwner.set(b.id, q.label);
     }
   }
-  for (const b of body.blanks) {
-    if (!blankOwner.has(b)) errors.push(`${at('body.mdx')}：空欄 ${b} を答えさせる設問がない（type: blanks の blanks に入れる）`);
+  // 空欄1つだけを字句で答えさせる設問は，type: word に refs: ["blank-a"] でもよい
+  for (const b of blankIds) {
+    const owned = blankOwner.has(b) || qs.some((q) => q.type !== 'blanks' && q.refs.includes(`blank-${b}`));
+    if (!owned) errors.push(`${at('body.mdx')}：空欄 ${b} を答えさせる設問がない（blanks に入れるか，refs に blank-${b} を書く）`);
   }
   // 下線：どの設問からも参照されていないもの
   for (const n of body.underlines) {
@@ -149,7 +165,7 @@ export function validateProblem(p: ProblemFiles): ValidationResult & { meta?: Me
     errors.push(`${at('questions.yaml')}：配点の合計が ${sum} 点で，meta.yaml の totalPoints（${meta.totalPoints}点）と合わない`);
 
   // 句読点（問題冊子に合わせて「，」「。」）
-  const textOf = JSON.stringify(p.questions) + p.body + JSON.stringify(p.meta);
+  const textOf = JSON.stringify(p.questions) + p.body + p.commentary + JSON.stringify(p.meta);
   const commaCount = (textOf.match(/、/g) ?? []).length;
   if (commaCount) errors.push(`${at('')}：読点「、」が${commaCount}か所ある。「，」にそろえる`);
 
@@ -160,7 +176,7 @@ const readYaml = (file: string) => YAML.parse(fs.readFileSync(file, 'utf8'));
 
 /** シリーズのフォルダ名。URLの1段目になるので，ほかのページと重ならない英小文字にする */
 export const SERIES_NAME = /^[a-z][a-z0-9-]*$/;
-const RESERVED = new Set(['history', 'r', '_astro']);
+const RESERVED = new Set(['history', 'r', '_astro', 'scoring']);
 
 /** content/series 以下をすべて読む */
 export function readAllProblems(seriesRoot: string): { problems: ProblemFiles[]; errors: string[] } {
@@ -173,7 +189,7 @@ export function readAllProblems(seriesRoot: string): { problems: ProblemFiles[];
     if (!isDir(seriesPath)) continue;
     const sAt = `content/series/${seriesFolder}`;
     if (!SERIES_NAME.test(seriesFolder) || RESERVED.has(seriesFolder))
-      errors.push(`${sAt}：シリーズのフォルダ名は英小文字・数字・ハイフンにする（history，r は使えない）`);
+      errors.push(`${sAt}：シリーズのフォルダ名は英小文字・数字・ハイフンにする（history，r，scoring は使えない）`);
     const seriesFile = path.join(seriesPath, 'series.yaml');
     if (!fs.existsSync(seriesFile)) errors.push(`${sAt}/series.yaml がない`);
     else {
@@ -193,12 +209,12 @@ export function readAllProblems(seriesRoot: string): { problems: ProblemFiles[];
       }
       const r = roundSchema.safeParse(readYaml(roundFile));
       if (!r.success) errors.push(...zodMessages(`${rAt}/round.yaml`, r.error));
-      else if (r.data.number !== Number(roundFolder)) errors.push(`${rAt}/round.yaml：number: ${r.data.number} がフォルダ名と合わない`);
+      else if (r.data.round !== Number(roundFolder)) errors.push(`${rAt}/round.yaml：round: ${r.data.round} がフォルダ名と合わない`);
 
       for (const qFolder of fs.readdirSync(roundPath).sort()) {
         const qPath = path.join(roundPath, qFolder);
         if (!isDir(qPath)) continue;
-        const need = ['meta.yaml', 'questions.yaml', 'body.mdx'];
+        const need = ['meta.yaml', 'questions.yaml', 'body.mdx', 'commentary.mdx'];
         const missing = need.filter((f) => !fs.existsSync(path.join(qPath, f)));
         if (missing.length) {
           errors.push(`${rAt}/${qFolder}：${missing.join('，')} がない`);
@@ -214,6 +230,7 @@ export function readAllProblems(seriesRoot: string): { problems: ProblemFiles[];
             meta: readYaml(path.join(qPath, 'meta.yaml')),
             questions: readYaml(path.join(qPath, 'questions.yaml')),
             body: fs.readFileSync(path.join(qPath, 'body.mdx'), 'utf8'),
+            commentary: fs.readFileSync(path.join(qPath, 'commentary.mdx'), 'utf8'),
             figureFiles: fs.existsSync(figDir) ? fs.readdirSync(figDir) : [],
           });
         } catch (e) {

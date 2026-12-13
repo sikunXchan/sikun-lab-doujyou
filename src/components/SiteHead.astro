@@ -1,7 +1,7 @@
 ---
 import { withBase } from '../lib/problems.ts';
 interface Props {
-  current: 'list' | 'history';
+  current: 'list' | 'history' | 'scoring';
   /** ホームでは大きな題字を別に出すので，ここの題字は省く */
   home?: boolean;
 }
@@ -16,5 +16,6 @@ const { current, home = false } = Astro.props;
   <nav class="site-nav" aria-label="サイト内">
     <a href={withBase('/')} aria-current={current === 'list' ? 'page' : undefined}>問題一覧</a>
     <a href={withBase('history/')} aria-current={current === 'history' ? 'page' : undefined}>履歴</a>
+    <a href={withBase('scoring/')} aria-current={current === 'scoring' ? 'page' : undefined}>採点基準</a>
   </nav>
 </header>
