@@ -1,5 +1,6 @@
 // ビルド時に問題データをまとめて読む（ページから使う）
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
+import { mdxToPlain, type PromptInfo } from './aiPrompt.ts';
 import type { Meta, Question, Round, Series } from './schema.ts';
 
 export interface Problem {
@@ -85,4 +86,15 @@ const svgs = import.meta.glob('/content/series/*/*/*/figures/*.svg', { query: '?
 >;
 export function figureSvg(problemId: string, file: string): string | undefined {
   return svgs[`/content/series/${problemId}/figures/${file}`];
+}
+
+/** AIへの依頼文に使う情報（問題文はビルド時に文字へ直す） */
+export async function aiInputs(p: Problem): Promise<{ info: PromptInfo; bodyText: string; fileName: string }> {
+  const entry = await getEntry('bodies', p.id);
+  const bodyText = mdxToPlain(entry?.body ?? '', (src) => figureSvg(p.id, src));
+  return {
+    info: { name: `${p.seriesTitle} ${shortName(p)}「${p.meta.title}」`, lead: p.meta.lead, timeLimit: p.meta.timeLimit, totalPoints: p.meta.totalPoints },
+    bodyText,
+    fileName: `しくん道場-${p.series}-${p.round}-${p.q}`,
+  };
 }

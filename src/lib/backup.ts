@@ -7,6 +7,7 @@ const gradeSchema = z.object({
   mark: z.enum(['o', 'd', 'x']).nullable(),
   partial: z.number().nullable().optional(), // 旧形式（△の点を手で入れていたころ）。いまは使わない
   auto: z.boolean().optional(),
+  ai: z.boolean().optional(),
 });
 
 const answerSchema = z.union([z.string(), z.array(z.string()), z.record(z.string(), z.string())]);

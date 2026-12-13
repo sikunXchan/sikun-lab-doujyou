@@ -184,3 +184,53 @@ test('問題を共有できる（共有シートがない端末ではメニュ�
   await page.getByRole('heading', { level: 1 }).click();
   await expect(x).toHaveCount(0);
 });
+
+test('自分のAIに採点してもらい，結果を貼り付けて反映する', async ({ page, context, isMobile }) => {
+  await page.goto('/scenario/01/q1/');
+  await page.waitForSelector('.controls .btn');
+  await answerTab(page);
+  await page.locator('#ans-1').fill('メモリ上の痕跡を保全するため');
+  await submit(page);
+
+  const panel = page.locator('.ai-panel');
+  await expect(panel.getByRole('heading', { name: 'AIに採点・解説してもらう' })).toBeVisible();
+  // 依頼文：問題文・自分の解答・採点ID が入っている
+  await panel.getByText(/依頼文を見る/).click();
+  const prompt = panel.getByRole('textbox', { name: 'AIへの依頼文' });
+  await expect(prompt).toHaveValue(/私の解答：メモリ上の痕跡を保全するため/);
+  await expect(prompt).toHaveValue(/【採点ID: 2-5#b】/);
+  await expect(prompt).toHaveValue(/［下線①：FS1の電源は切らなかった］/);
+  await expect(prompt).toHaveValue(/```svg/);
+  if (!isMobile) {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await panel.getByRole('button', { name: '依頼文をコピー' }).click();
+    await expect(panel.locator('.ai-msg').first()).toContainText('コピーしました');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('【採点ID: 1】');
+  }
+
+  // AIの返答を貼り付けて反映する
+  await panel.getByText('AIの採点を反映する').click();
+  await panel.getByRole('textbox', { name: 'AIの採点結果' }).fill('採点結果\n1: ○\n2-1#1: △\n2-3: ×\n99: ○');
+  await panel.getByRole('button', { name: '反映する' }).click();
+  await expect(panel.locator('.ai-import .ai-msg')).toContainText('3件の採点を反映しました');
+  await expect(panel.locator('.ai-import .ai-msg')).toContainText('読み取れなかった行：99');
+  await expect(page.locator('#r-1 .r-q-score')).toContainText('4点');
+  await expect(page.locator('#r-1 .r-tag', { hasText: 'AIの採点' })).toBeVisible();
+  // 順不同の1つ目が△（1点），2つ目は未入力で×
+  await expect(page.locator('#r-2-1 .r-q-score')).toContainText('1点');
+  // 反映した採点は保存される
+  await page.waitForTimeout(300);
+  await page.reload();
+  await expect(page.locator('#r-1 .r-q-score')).toContainText('4点');
+});
+
+test('解答・解説ページから，AIへの解説の依頼文を作れる', async ({ page }) => {
+  await page.goto('/scenario/01/q1/answer/');
+  const panel = page.locator('.ai-panel');
+  await expect(panel.getByRole('heading', { name: 'AIに解説してもらう' })).toBeVisible();
+  await panel.getByText(/依頼文を見る/).click();
+  const prompt = panel.getByRole('textbox', { name: 'AIへの依頼文' });
+  await expect(prompt).toHaveValue(/解答例：LSASS/);
+  await expect(prompt).not.toHaveValue(/私の解答/);
+  await expect(panel.getByText('AIの採点を反映する')).toHaveCount(0);
+});

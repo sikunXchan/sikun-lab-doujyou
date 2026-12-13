@@ -12,11 +12,14 @@ import {
   summarize,
   type Attempt,
   type Grade,
+  type Mark,
 } from '../../lib/attempt.ts';
-import type { Question } from '../../lib/schema.ts';
+import { partsOf, type Question } from '../../lib/schema.ts';
 import { attemptsFor, getAttempt, putAttempt, requestPersistence } from '../../lib/storage.ts';
 import { fmtPoint, groupQuestions, QuestionView } from '../key/QuestionView.tsx';
 import ShareButton from '../share/ShareButton.tsx';
+import AiPanel from '../ai/AiPanel.tsx';
+import type { PromptInfo } from '../../lib/aiPrompt.ts';
 
 interface Props {
   problemId: string;
@@ -27,6 +30,9 @@ interface Props {
   historyHref: string;
   shareName: string; // 「セキュリティシナリオ 第1回 問1「…」」
   shareText: string; // 問題を共有するときの文
+  aiInfo: PromptInfo; // AIへの依頼文の見出し
+  bodyText: string; // AIに読ませる問題文
+  fileName: string; // AIへの依頼文を保存するときの名前
   children?: ComponentChildren; // 全体の解説・配点表（サーバーで作ったHTML）
 }
 
@@ -72,6 +78,18 @@ export default function ResultApp(props: Props) {
     setA(next);
     window.clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(() => putAttempt(next), 200);
+  };
+
+  const importAi = (marks: Record<string, Mark>) => {
+    if (!a) return;
+    const grades = { ...a.grades };
+    for (const [key, mark] of Object.entries(marks)) {
+      const n = props.questions.flatMap((q) => partsOf(q)).find((p) => p.key === key)?.keyPoints.length ?? 0;
+      grades[key] = { checks: Array(n).fill(mark === 'o'), mark, ai: true };
+    }
+    const next = withGrades(a, grades);
+    setA(next);
+    putAttempt(next);
   };
 
   if (a === undefined) return <p class="muted">読み込み中…</p>;
@@ -151,6 +169,17 @@ export default function ResultApp(props: Props) {
           })}
         </nav>
       </section>
+
+      <AiPanel
+        mode="grade"
+        info={props.aiInfo}
+        bodyText={props.bodyText}
+        questions={props.questions}
+        questionIds={a.questionIds}
+        answers={a.answers}
+        fileName={`${props.fileName}-採点依頼`}
+        onImport={importAi}
+      />
 
       {props.children}
 

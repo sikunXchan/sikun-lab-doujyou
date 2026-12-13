@@ -9,6 +9,7 @@ export interface Grade {
   checks: boolean[]; // 採点の要点のチェック
   mark: Mark | null;
   auto?: boolean; // 自動で付けた印（字句・選択など）
+  ai?: boolean; // AIの採点を貼り付けて付けた印
 }
 
 export interface TimerState {
