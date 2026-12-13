@@ -49,7 +49,7 @@
   color: var(--ai);
 }
 .timer-over {
-  color: var(--shu);
+  color: var(--bad);
 }
 .timer-paused {
   font-size: 12px;

@@ -1,5 +1,5 @@
 {
-  "name": "shienshi-drill",
+  "name": "sikun-lab-doujyou",
   "type": "module",
   "version": "0.1.0",
   "private": true,
@@ -30,5 +30,8 @@
     "@types/node": "^26.6.12",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.23.4"
   }
 }

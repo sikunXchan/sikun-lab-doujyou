@@ -129,3 +129,19 @@ describe('文字数', () => {
     expect(charCount('')).toBe(0);
   });
 });
+
+describe('色分け', () => {
+  it('○は緑，△は黄，×は赤', async () => {
+    const { levelOfMark } = await import('../src/lib/attempt.ts');
+    expect(levelOfMark('o')).toBe('good');
+    expect(levelOfMark('d')).toBe('fair');
+    expect(levelOfMark('x')).toBe('bad');
+  });
+  it('得点率は60以上で緑，45以上で黄，それ未満は赤', async () => {
+    const { levelOfRate } = await import('../src/lib/attempt.ts');
+    expect(levelOfRate(60)).toBe('good');
+    expect(levelOfRate(59.9)).toBe('fair');
+    expect(levelOfRate(45)).toBe('fair');
+    expect(levelOfRate(44.9)).toBe('bad');
+  });
+});

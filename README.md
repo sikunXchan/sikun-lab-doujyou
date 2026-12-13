@@ -14,7 +14,7 @@ npm test           # Vitest（採点計算・データ検証・書き出し）
 npm run e2e        # Playwright（iPhoneの画面幅とPCで 一覧→演習→提出→採点→履歴）
 ```
 
-Node 22 以上。`npm run e2e` は Playwright のブラウザが要る（`npx playwright install chromium`）。
+Node 22.23.4 以上（Astro 7 の要件）。`npm run e2e` は Playwright のブラウザが要る（`npx playwright install chromium`）。
 
 ## 問題の追加
 
@@ -63,10 +63,13 @@ content/rounds/
 - 図のファイルがあるか，選択式の答えが選択肢にあるか
 - 読点「、」が混ざっていないか（「，」に統一）
 
-## 公開
+## 公開（Vercel）
 
-- **GitHub Pages**：`.github/workflows/deploy.yml` を同梱。Settings → Pages → Source を「GitHub Actions」にして main に push する（`BASE_PATH=/リポジトリ名/` でビルドする）。
-- **Cloudflare Pages**：ビルドコマンド `npm run build`，出力 `dist`。
+1. Vercel で「Add New → Project」から GitHub の `sikun-lab-doujyou` を選ぶ。
+2. Framework Preset は Astro（`vercel.json` で指定済み）。ビルドコマンド `npm run build`，出力 `dist` のまま「Deploy」。
+3. 以後は main に push するたびに本番，pull request ごとにプレビューが作られる。
+
+環境変数は要らない。`.github/workflows/ci.yml` は push のたびにテストとビルドを通すだけで，公開はしない。
 
 ## 要件との対応
 
@@ -78,6 +81,7 @@ content/rounds/
 
 - タイマーは最初の入力か「開始」で動き出す。ページを離れると一時停止し，戻ったら「再開」を押す。計測中のままタブが落ちた場合は，5秒ごとに保存している生存時刻までを経過時間に数える。
 - 時間切れ後に入力した小問を記録し，採点画面に「時間外の解答あり（設問…）」と出す。
+- 採点の色は 緑＝よい／黄＝ふつう／赤＝だめ（要件定義の「朱は採点だけ」から変更）。○△× はそれぞれ緑・黄・赤。得点率（100点満点換算・最高点・テーマ別）は60以上で緑，45以上60未満で黄，45未満で赤（境目は `src/lib/attempt.ts` の `LEVEL_GOOD` と `LEVEL_FAIR`）。黄は紙の背景で読めるよう濃いからし色（#8A6D00）にしている。
 - 採点：要点のチェックで ○（全部）／△（一部）／×（なし）を自動で選び，手で変えられる。△の初期値は配点の半分（0.5点刻みで変更可）。選択式と，字句・短答の完全一致（全角半角・空白の違いは無視）は提出時に自動で印を付ける。未入力は×。
 - 復習モードの制限時間は，対象小問の配点に比例させる。
 - Webフォント（Noto）は端末に明朝・ゴシックが無いときだけ，表示した文字の範囲だけ読み込まれる（unicode-range）。ログの英数字は JetBrains Mono を 5/6 に縮めて和文のちょうど半分の幅にし，空白でそろえた桁がずれないようにしている。

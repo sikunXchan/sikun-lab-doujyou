@@ -1,4 +1,4 @@
-/* 採点画面。朱は○△×と点数だけに使う */
+/* 採点画面。○△×と点数は 緑（よい）／黄（ふつう）／赤（だめ）で示す */
 .result-page {
   max-width: 760px;
 }
@@ -29,7 +29,6 @@
   line-height: 1.1;
 }
 .r-score-unit {
-  color: var(--shu);
   font-weight: 700;
 }
 .r-score-sub {
@@ -74,7 +73,6 @@
   font-size: 13px;
 }
 .r-index-item .mark-ink {
-  color: var(--shu);
   font-family: var(--serif);
   font-size: 15px;
 }
@@ -185,7 +183,7 @@
   align-items: center;
   gap: 8px;
 }
-/* ○△×：明朝の記号を朱で大きめに */
+/* ○△×：明朝の記号を大きめに。選んだ印は ○緑・△黄・×赤 */
 .mark-btn {
   appearance: none;
   width: 48px;
@@ -200,8 +198,8 @@
   cursor: pointer;
 }
 .mark-btn[aria-pressed='true'] {
-  color: var(--shu);
-  border-color: var(--ink);
+  border-color: currentColor;
+  border-width: 2px;
   font-weight: 700;
 }
 .partial {
@@ -220,7 +218,7 @@
   font: inherit;
   font-size: 16px;
   font-variant-numeric: tabular-nums;
-  color: var(--shu);
+  color: var(--fair);
 }
 .r-fig {
   background: var(--white);
@@ -231,4 +229,13 @@
   display: block;
   width: 100%;
   height: auto;
+}
+.mark-btn.lv-good {
+  color: var(--good);
+}
+.mark-btn.lv-fair {
+  color: var(--fair);
+}
+.mark-btn.lv-bad {
+  color: var(--bad);
 }

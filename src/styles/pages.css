@@ -35,9 +35,8 @@
 .tags {
   font-size: 13px;
 }
-/* 得点は朱（赤ペンの代わり） */
+/* 得点：色は lv-good / lv-fair / lv-bad で付ける */
 .score {
-  color: var(--shu);
   font-weight: 700;
 }
 .actions {
@@ -66,7 +65,6 @@
   color: var(--ink-2);
 }
 .mark-ink {
-  color: var(--shu);
   font-family: var(--serif);
   font-size: 14px;
 }

@@ -1,6 +1,6 @@
 // 問題一覧（表）。状態と最高点はブラウザ内の記録から出す
 import { useEffect, useState } from 'preact/hooks';
-import { summarize, type Attempt } from '../../lib/attempt.ts';
+import { rateClass, summarize, type Attempt } from '../../lib/attempt.ts';
 import type { Question } from '../../lib/schema.ts';
 import { getSettings, listAttempts, updateSettings } from '../../lib/storage.ts';
 import { shouldRemindExport } from '../../lib/backup.ts';
@@ -126,7 +126,7 @@ export default function ProblemTable(props: { rows: Row[]; historyHref: string }
                       <span class="muted">未着手</span>
                     )}
                   </td>
-                  <td class="num">{s?.best !== undefined ? <span class="score">{s.best.toFixed(1)}点</span> : <span class="muted">－</span>}</td>
+                  <td class="num">{s?.best !== undefined ? <span class={`score ${rateClass(s.best)}`}>{s.best.toFixed(1)}点</span> : <span class="muted">－</span>}</td>
                 </tr>
               );
             })}

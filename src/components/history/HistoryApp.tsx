@@ -1,6 +1,6 @@
 // 履歴：受験ごとの記録，タグ別の得点率，記録の書き出し・読み込み
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { formatDuration, markSymbol, scoreOf, summarize, type Attempt } from '../../lib/attempt.ts';
+import { formatDuration, markClass, markSymbol, rateClass, scoreOf, summarize, type Attempt } from '../../lib/attempt.ts';
 import type { Question } from '../../lib/schema.ts';
 import { getSettings, listAttempts, putAttempts, updateSettings } from '../../lib/storage.ts';
 import { makeBackup, mergeAttempts, parseBackup } from '../../lib/backup.ts';
@@ -133,7 +133,7 @@ export default function HistoryApp(props: { problems: ProblemInfo[] }) {
                     <td class="num">
                       {a.status === 'submitted' && s ? (
                         <>
-                          <span class="score">{s.scaled.toFixed(1)}</span>
+                          <span class={`score ${rateClass(s.scaled)}`}>{s.scaled.toFixed(1)}</span>
                           {!s.complete && <div class="muted small">採点途中</div>}
                         </>
                       ) : (
@@ -145,7 +145,7 @@ export default function HistoryApp(props: { problems: ProblemInfo[] }) {
                         qs.map((q) => (
                           <span key={q.id} class="mini-mark" title={`${q.label} ${markSymbol(a.grades[q.id]?.mark)}`}>
                             <span class="mini-label">{q.label.replace('設問', '')}</span>
-                            <span class={a.grades[q.id]?.mark ? 'mark-ink' : 'muted'}>{markSymbol(a.grades[q.id]?.mark)}</span>
+                            <span class={a.grades[q.id]?.mark ? `mark-ink ${markClass(a.grades[q.id]?.mark)}` : 'muted'}>{markSymbol(a.grades[q.id]?.mark)}</span>
                           </span>
                         ))
                       ) : (
@@ -191,7 +191,7 @@ export default function HistoryApp(props: { problems: ProblemInfo[] }) {
                     {v.raw}／{v.max}
                   </td>
                   <td class="num">
-                    <span class="score">{Math.round((v.raw / v.max) * 100)}%</span>
+                    <span class={`score ${rateClass((v.raw / v.max) * 100)}`}>{Math.round((v.raw / v.max) * 100)}%</span>
                   </td>
                   <td class="num">{v.n}</td>
                 </tr>

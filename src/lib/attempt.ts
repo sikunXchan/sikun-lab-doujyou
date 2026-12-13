@@ -213,6 +213,28 @@ export function autoGrade(q: Question, v: AnswerValue | undefined): Grade | null
   return null;
 }
 
+// ---- 色分け（緑＝よい，黄＝ふつう，赤＝だめ） ----
+
+export type Level = 'good' | 'fair' | 'bad';
+/** 得点率（%）がこれ以上なら緑（合格基準） */
+export const LEVEL_GOOD = PASS_LINE;
+/** 得点率（%）がこれ以上なら黄，未満なら赤 */
+export const LEVEL_FAIR = 45;
+
+export function levelOfRate(pct: number): Level {
+  return pct >= LEVEL_GOOD ? 'good' : pct >= LEVEL_FAIR ? 'fair' : 'bad';
+}
+export function levelOfMark(m: Mark): Level {
+  return m === 'o' ? 'good' : m === 'd' ? 'fair' : 'bad';
+}
+/** CSSのクラス名（印がなければ空） */
+export function markClass(m: Mark | null | undefined): string {
+  return m ? `lv-${levelOfMark(m)}` : '';
+}
+export function rateClass(pct: number): string {
+  return `lv-${levelOfRate(pct)}`;
+}
+
 export function markSymbol(m: Mark | null | undefined): string {
   return m === 'o' ? '○' : m === 'd' ? '△' : m === 'x' ? '×' : '－';
 }

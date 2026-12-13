@@ -27,7 +27,10 @@
   --rule: #d8d3c8;
   --ai: #22385c;
   --ai-wash: rgba(34, 56, 92, 0.12);
-  --shu: #b3261e;
+  /* 採点の色：よい＝緑，ふつう＝黄，だめ＝赤。紙の上で読めるよう，どれも濃いめ（コントラスト4.5:1以上） */
+  --good: #1e7b34;
+  --fair: #8a6d00;
+  --bad: #b3261e;
   --log-bg: #f1eee6;
   --white: #fff;
 
@@ -213,6 +216,16 @@ table.grid th.num {
 
 .muted {
   color: var(--ink-2);
+}
+
+.lv-good {
+  color: var(--good);
+}
+.lv-fair {
+  color: var(--fair);
+}
+.lv-bad {
+  color: var(--bad);
 }
 
 /* 移動先を2秒だけ薄い藍で示す */

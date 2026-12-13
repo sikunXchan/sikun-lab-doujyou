@@ -5,8 +5,10 @@ import {
   createAttempt,
   defaultPartial,
   formatDuration,
+  markClass,
   markFromChecks,
   markSymbol,
+  rateClass,
   scoreOf,
   summarize,
   type AnswerValue,
@@ -119,15 +121,15 @@ export default function ResultApp(props: Props) {
         </h2>
         <div class="r-score">
           <span class="r-score-label">得点</span>
-          <span class="score r-score-num num">{s.scaled.toFixed(1)}</span>
-          <span class="r-score-unit">点</span>
+          <span class={`score r-score-num num ${rateClass(s.scaled)}`}>{s.scaled.toFixed(1)}</span>
+          <span class={`r-score-unit ${rateClass(s.scaled)}`}>点</span>
           <span class="muted r-score-sub num">
             （100点満点に換算。素点 {fmtPoint(s.raw)}／{fmtPoint(s.max)}点）
           </span>
         </div>
         <p class="r-pass num">
           合格基準 {s.passLine}点との差：
-          <span class="score">{s.diff >= 0 ? `＋${s.diff.toFixed(1)}` : `－${Math.abs(s.diff).toFixed(1)}`}点</span>
+          <span class={`score ${rateClass(s.scaled)}`}>{s.diff >= 0 ? `＋${s.diff.toFixed(1)}` : `－${Math.abs(s.diff).toFixed(1)}`}点</span>
           {!s.complete && <span class="muted">（採点済み {s.graded}／{s.total}問。残りは0点として計算）</span>}
         </p>
         <dl class="r-meta">
@@ -161,7 +163,7 @@ export default function ResultApp(props: Props) {
             return (
               <a href={`#r-${q.id}`} key={q.id} class="r-index-item">
                 <span class="r-index-label">{q.label.replace('設問', '')}</span>
-                <span class={m ? 'mark-ink' : 'muted'}>{markSymbol(m)}</span>
+                <span class={m ? `mark-ink ${markClass(m)}` : 'muted'}>{markSymbol(m)}</span>
               </a>
             );
           })}
@@ -318,7 +320,7 @@ function GradeBlock(props: {
           <span class="q-points muted num">配点 {q.points}点</span>
         </h3>
         <span class="r-q-score num" aria-label={`得点 ${score ?? '未採点'}`}>
-          {score === null ? <span class="muted">未採点</span> : <span class="score">{fmtPoint(score)}点</span>}
+          {score === null ? <span class="muted">未採点</span> : <span class={`score ${markClass(grade.mark)}`}>{fmtPoint(score)}点</span>}
         </span>
       </header>
       {q.prompt && <p class="q-prompt">{q.prompt}</p>}
@@ -361,7 +363,7 @@ function GradeBlock(props: {
             <button
               type="button"
               key={m}
-              class="mark-btn"
+              class={`mark-btn ${grade.mark === m ? markClass(m) : ''}`}
               aria-pressed={grade.mark === m}
               aria-label={`${markSymbol(m)} ${name}`}
               onClick={() => setMark(m)}
