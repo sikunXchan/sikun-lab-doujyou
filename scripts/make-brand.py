@@ -1,20 +1,28 @@
-# 毛筆の題字（brand/logo-source.png）から，サイトのロゴとアイコンを作る。
+# 毛筆の題字から，サイトのロゴとアイコンを作る。
 #   pip install numpy pillow scipy
 #   python3 scripts/make-brand.py
-# 出力：public/logo.webp（透過・墨色），public/ のアイコン一式（「道」の字を紙色の上に置く）
+# brand/logo-source.png → public/logo.webp（透過・墨色の題字）
+# brand/icon-source.png → public/ のアイコン一式（横書きの題字から「道」の字を切り出し，紙色の上に置く）
 from pathlib import Path
 import numpy as np
 from PIL import Image
 from scipy import ndimage
 
 root = Path(__file__).resolve().parent.parent
-src, pub = root / 'brand/logo-source.png', root / 'public'
+pub = root / 'public'
 PAPER = np.array([0xFA, 0xF8, 0xF3], float)
 INK = np.array([0x1C, 0x1B, 0x19], np.uint8)
 
-g = np.asarray(Image.open(src).convert('L')).astype(float)
-a = np.clip((232 - g) / (232 - 40), 0, 1)  # 紙=0，墨=1（紙の地紋は消す）
-a[a < 0.04] = 0
+
+
+def ink_alpha(path):
+    """紙=0，墨=1 の濃さ。紙の明るさは画像ごとに測り，地紋は消す"""
+    g = np.asarray(Image.open(path).convert('L')).astype(float)
+    paper = np.percentile(g, 60)
+    a = np.clip((paper - 16 - g) / (paper - 16 - 40), 0, 1)
+    a[a < 0.04] = 0
+    return a
+
 
 
 def crop(alpha, pad=0):
@@ -23,16 +31,18 @@ def crop(alpha, pad=0):
 
 
 # ロゴ：墨色＋透過
-logo = crop(a, 8)
+logo = crop(ink_alpha(root / 'brand/logo-source.png'), 8)
 im = np.zeros((*logo.shape, 4), np.uint8)
 im[..., :3] = INK
 im[..., 3] = (logo * 255).round().astype(np.uint8)
 img = Image.fromarray(im, 'RGBA')
-img = img.resize((1200, round(img.height * 1200 / img.width)), Image.LANCZOS)
+w = min(1200, img.width)
+img = img.resize((w, round(img.height * w / img.width)), Image.LANCZOS)
 img.save(pub / 'logo.webp', quality=88, method=6)
 print('logo.webp', img.size)
 
 # 「道」：つながった墨のかたまりのうち，横位置が「道」の範囲にあるものを集める
+a = ink_alpha(root / 'brand/icon-source.png')
 lab, _ = ndimage.label(a > 0.3)
 keep = np.zeros(lab.max() + 1, bool)
 W = a.shape[1]

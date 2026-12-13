@@ -157,7 +157,7 @@ time {
   display: flex;
   align-items: center;
   gap: 24px;
-  padding: 12px 0;
+  padding: 8px 0;
   border-bottom: 2px solid var(--ink);
   margin-bottom: 24px;
 }
@@ -172,7 +172,7 @@ time {
 }
 .site-name img {
   display: block;
-  height: 30px;
+  height: 46px;
   width: auto;
 }
 .site-nav {

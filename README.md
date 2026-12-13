@@ -82,7 +82,7 @@ content/series/
 
 ## 題字とアイコン
 
-題字の元画像は `brand/logo-source.png`。`python3 scripts/make-brand.py`（要 numpy・pillow・scipy）で，透過の題字 `public/logo.webp` と，「道」の字を切り出したアイコン一式（`icon-192.png`，`icon-512.png`，`icon-maskable-512.png`，`apple-touch-icon.png`，`favicon.png`）を作り直す。
+題字の元画像は `brand/logo-source.png`（下に払いのある題字），アイコンの元画像は `brand/icon-source.png`（横書きの題字）。`python3 scripts/make-brand.py`（要 numpy・pillow・scipy）で，透過の題字 `public/logo.webp` と，横書きの題字から「道」の字を切り出したアイコン一式（`icon-192.png`，`icon-512.png`，`icon-maskable-512.png`，`apple-touch-icon.png`，`favicon.png`）を作り直す。
 
 ### 設計上の判断
 

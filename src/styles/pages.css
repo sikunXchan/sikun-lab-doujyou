@@ -84,7 +84,7 @@
 }
 .home-logo img {
   display: block;
-  width: min(480px, 82vw);
+  width: min(440px, 78vw);
   height: auto;
 }
 .home-lead {
