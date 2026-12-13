@@ -141,6 +141,10 @@
   font-weight: 700;
   text-align: center;
 }
+/* 見出し的な列（機器名・対象など）が1文字ずつ折り返されないよう，最終列以外に最小幅を確保 */
+.body-text tr > :not(:last-child) {
+  min-width: 4em;
+}
 .body-text td code,
 .body-text p code {
   font-family: var(--mono);

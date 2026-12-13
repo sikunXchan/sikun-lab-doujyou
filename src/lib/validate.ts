@@ -69,6 +69,9 @@ export function validateProblem(p: ProblemFiles): ValidationResult & { meta?: Me
   const expectedId = `r${p.roundFolder}-q${qNum}`;
   if (set.id !== expectedId) errors.push(`${at('questions.yaml')}：id は "${expectedId}" にする（いまは "${set.id}"）`);
 
+  if (meta.overview?.figure && !p.figureFiles.includes(meta.overview.figure))
+    errors.push(`${at('meta.yaml')}：overview.figure "${meta.overview.figure}" が figures/ にない`);
+
   // 本文の番号
   const body = indexBody(p.body);
   if (!isSeq(body.underlines)) errors.push(`${at('body.mdx')}：下線の番号が1から順に並んでいない（${body.underlines.join(', ')}）`);

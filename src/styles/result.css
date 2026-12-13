@@ -239,3 +239,13 @@
 .mark-btn.lv-bad {
   color: var(--bad);
 }
+.r-overview {
+  border-bottom: 1px solid var(--ink);
+  padding: 0 0 16px;
+  margin: -16px 0 32px;
+}
+.r-overview summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 8px 0;
+}

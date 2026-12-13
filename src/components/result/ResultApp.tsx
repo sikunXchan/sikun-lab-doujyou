@@ -28,6 +28,8 @@ interface Props {
   minutes: number;
   practiceHref: string;
   historyHref: string;
+  intent?: string;
+  overview?: { title: string; text?: string; svg?: string };
 }
 
 const fmtDateTime = (t: number) => {
@@ -170,6 +172,25 @@ export default function ResultApp(props: Props) {
         </nav>
       </section>
 
+      {(props.intent || props.overview) && (
+        <details class="r-overview">
+          <summary>出題趣旨と全体の解説</summary>
+          {props.intent && (
+            <div class="r-block">
+              <h3 class="r-h">出題趣旨</h3>
+              <Paras text={props.intent} />
+            </div>
+          )}
+          {props.overview && (
+            <div class="r-block">
+              <h3 class="r-h">{props.overview.title}</h3>
+              {props.overview.svg && <div class="r-fig" dangerouslySetInnerHTML={{ __html: props.overview.svg }} />}
+              {props.overview.text && <Paras text={props.overview.text} />}
+            </div>
+          )}
+        </details>
+      )}
+
       {groupQuestions(targets).map((g) => (
         <section class="r-group" key={g.major}>
           <h2 class="q-group-title">
@@ -205,6 +226,21 @@ export default function ResultApp(props: Props) {
         採点は入力のたびに保存されます。途中でやめても，後から続きができます。
       </p>
     </div>
+  );
+}
+
+function Paras(props: { text: string }) {
+  return (
+    <>
+      {props.text
+        .trim()
+        .split(/\n+/)
+        .map((para, i) => (
+          <p class="r-expl" key={i}>
+            {para}
+          </p>
+        ))}
+    </>
   );
 }
 

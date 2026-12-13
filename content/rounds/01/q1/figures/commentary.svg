@@ -1,42 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 452" role="img" aria-label="攻撃の流れ。パスワードスプレー攻撃でhelpdeskのパスワードを特定し，VPN装置に接続，PC-D07でサービスを登録してm.exeを実行，administratorの認証情報を取得，svc-bkup2を作成してDomain Adminsに追加し，FS1とBK1を暗号化した。">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 696 284" role="img" aria-label="攻撃の流れと再発防止策の対応。初期侵入，探索・情報収集，横展開，権限昇格，永続化・復旧妨害，窃取・暗号化の6段階と，それぞれに対応する再発防止策。">
   <g fill="none" stroke="#1C1B19" stroke-width="1.2">
-    <rect x="150" y="8" width="430" height="52" fill="#fff"/>
-    <rect x="150" y="84" width="430" height="52" fill="#fff"/>
-    <rect x="150" y="160" width="430" height="52" fill="#fff"/>
-    <rect x="150" y="236" width="430" height="52" fill="#fff"/>
-    <rect x="150" y="312" width="430" height="52" fill="#fff"/>
-    <rect x="150" y="388" width="430" height="52" fill="#fff"/>
-    <line x1="365" y1="60" x2="365" y2="80"/>
-    <line x1="365" y1="136" x2="365" y2="156"/>
-    <line x1="365" y1="212" x2="365" y2="232"/>
-    <line x1="365" y1="288" x2="365" y2="308"/>
-    <line x1="365" y1="364" x2="365" y2="384"/>
+    <rect x="8" y="8" width="212" height="112" fill="#fff" stroke-width="1.2"/>
+    <rect x="242" y="8" width="212" height="112" fill="#fff" stroke-width="1.2"/>
+    <rect x="476" y="8" width="212" height="112" fill="#fff" stroke-width="1.2"/>
+    <rect x="8" y="164" width="212" height="112" fill="#fff" stroke-width="1.2"/>
+    <rect x="242" y="164" width="212" height="112" fill="#fff" stroke-width="1.2"/>
+    <rect x="476" y="164" width="212" height="112" fill="#fff" stroke-width="2.4"/>
+    <line x1="220" y1="64.0" x2="236" y2="64.0"/>
+    <polygon points="235,60.0 242,64.0 235,68.0" fill="#1C1B19" stroke="none"/>
+    <line x1="454" y1="64.0" x2="470" y2="64.0"/>
+    <polygon points="469,60.0 476,64.0 469,68.0" fill="#1C1B19" stroke="none"/>
+    <line x1="220" y1="220.0" x2="236" y2="220.0"/>
+    <polygon points="235,216.0 242,220.0 235,224.0" fill="#1C1B19" stroke="none"/>
+    <line x1="454" y1="220.0" x2="470" y2="220.0"/>
+    <polygon points="469,216.0 476,220.0 469,224.0" fill="#1C1B19" stroke="none"/>
+    <polyline points="582.0,120 582.0,142 114.0,142 114.0,158"/>
+    <polygon points="110.0,157 114.0,164 118.0,157" fill="#1C1B19" stroke="none"/>
   </g>
-  <g fill="#1C1B19">
-    <polygon points="360,78 370,78 365,84"/>
-    <polygon points="360,154 370,154 365,160"/>
-    <polygon points="360,230 370,230 365,236"/>
-    <polygon points="360,306 370,306 365,312"/>
-    <polygon points="360,382 370,382 365,388"/>
-  </g>
-  <g fill="#1C1B19" font-size="13">
-    <text x="8" y="31">11/28 1:12〜</text>
-    <text x="8" y="107">11/29 2:05</text>
-    <text x="8" y="183">11/29 2:07</text>
-    <text x="8" y="259">11/29 2:08</text>
-    <text x="8" y="335">11/29 2:31</text>
-    <text x="8" y="411">11/30 23:10〜</text>
-    <text x="164" y="30">パスワードスプレー攻撃</text>
-    <text x="164" y="50" font-size="12">helpdeskのパスワードを特定（図2）</text>
-    <text x="164" y="106">VPN装置に接続</text>
-    <text x="164" y="126" font-size="12">helpdesk／割当 10.8.0.31（図2）</text>
-    <text x="164" y="182">PC-D07にネットワークログオン（種類3）</text>
-    <text x="164" y="202" font-size="12">サービスupd_svcを登録してm.exeを実行（図3：4624→7045→4688）</text>
-    <text x="164" y="258">administratorの認証情報を取得</text>
-    <text x="164" y="278" font-size="12">11/27の対話型ログオンでメモリに残っていた（下線③）</text>
-    <text x="164" y="334">AD1で管理者アカウントを作成</text>
-    <text x="164" y="354" font-size="12">svc-bkup2を作成→Domain Adminsに追加（図4：4720→4728）</text>
-    <text x="164" y="410">FS1とBK1を暗号化</text>
-    <text x="164" y="430" font-size="12">BK1もドメイン参加のため，同じ権限でログオンできた</text>
+  <g fill="#1C1B19" font-size="12">
+    <text x="20" y="34" font-weight="700" font-size="13">① 初期侵入（23:12）</text>
+    <text x="20" y="58">脆弱性Vで得た認証情報で</text>
+    <text x="20" y="76">VPN装置に接続</text>
+    <text x="20" y="104" fill="#22385C" font-weight="700">対策：パッチ適用，多要素認証</text>
+    <text x="254" y="34" font-weight="700" font-size="13">② 探索・情報収集（23:12〜）</text>
+    <text x="254" y="58">445/tcpを探索し，手順書から</text>
+    <text x="254" y="76">helpdeskのパスワードを入手</text>
+    <text x="254" y="104" fill="#22385C" font-weight="700">対策：VPN通信の限定，PW管理</text>
+    <text x="488" y="34" font-weight="700" font-size="13">③ 横展開（23:24）</text>
+    <text x="488" y="58">共通パスワードのhelpdeskで</text>
+    <text x="488" y="76">PC-D07にログオン</text>
+    <text x="488" y="104" fill="#22385C" font-weight="700">対策：LAPS，445受信拒否</text>
+    <text x="20" y="190" font-weight="700" font-size="13">④ 権限昇格（23:26〜）</text>
+    <text x="20" y="214">LSASSからadm-sの認証情報を</text>
+    <text x="20" y="232">窃取し，DC1へログオン</text>
+    <text x="20" y="260" fill="#22385C" font-weight="700">対策：管理者のログオン制限</text>
+    <text x="254" y="190" font-weight="700" font-size="13">⑤ 永続化・復旧妨害（23:47〜）</text>
+    <text x="254" y="214">GPO改ざん，管理者追加，</text>
+    <text x="254" y="232">BK1のバックアップを暗号化</text>
+    <text x="254" y="260" fill="#22385C" font-weight="700">対策：BK1分離，変更不可の保存</text>
+    <text x="488" y="190" font-weight="700" font-size="13">⑥ 窃取・暗号化（〜11/18）</text>
+    <text x="488" y="214">41.7GBを外部へ送出し，</text>
+    <text x="488" y="232">11/18 6時に一斉暗号化</text>
+    <text x="488" y="260" fill="#22385C" font-weight="700">対策：EDRと夜間・休日監視</text>
   </g>
 </svg>

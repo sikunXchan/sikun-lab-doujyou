@@ -14,6 +14,14 @@ export const metaSchema = z.object({
   minutes: z.number().int().positive().default(75),
   totalPoints: z.number().positive().default(50),
   sample: z.boolean().default(false), // 見本データ
+  intent: z.string().optional(), // 出題趣旨（採点画面に出す）
+  overview: z // 問全体の解説（採点画面に出す）
+    .object({
+      title: z.string().min(1),
+      figure: z.string().optional(), // figures/ のファイル名
+      text: z.string().optional(),
+    })
+    .optional(),
 });
 
 const answerText = z.string().min(1);

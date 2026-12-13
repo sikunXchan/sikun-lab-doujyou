@@ -18,6 +18,9 @@ const figures: Record<string, string> = {};
 for (const q of problem.questions) {
   if (q.explanationFigure) figures[q.explanationFigure] = figureSvg(problem.id, q.explanationFigure) ?? '';
 }
+const overview = problem.meta.overview
+  ? { ...problem.meta.overview, svg: problem.meta.overview.figure ? figureSvg(problem.id, problem.meta.overview.figure) : undefined }
+  : undefined;
 const short = `${problem.roundTitle} 問${problem.meta.number}`;
 ---
 <Base title={`採点 ${short} ${problem.meta.title}｜支援士 記述式演習`}>
@@ -31,6 +34,8 @@ const short = `${problem.roundTitle} 問${problem.meta.number}`;
       questions={problem.questions}
       figures={figures}
       minutes={problem.meta.minutes}
+      intent={problem.meta.intent}
+      overview={overview}
       practiceHref={problem.href}
       historyHref={withBase('history/')}
     />
