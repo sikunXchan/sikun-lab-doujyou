@@ -1,0 +1,465 @@
+/* 演習画面：上部の帯＋（PC）左右2列／（スマホ）タブ切り替え */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--bar-h);
+  padding: 0 var(--gutter);
+  padding-top: env(safe-area-inset-top);
+  box-sizing: content-box;
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+}
+.bar-back {
+  flex: none;
+  font-size: 14px;
+}
+.bar-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bar-title .full {
+  font-weight: 400;
+  margin-left: 0.5em;
+}
+.controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.timer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  margin-right: 4px;
+}
+.timer-warn {
+  color: var(--ai);
+}
+.timer-over {
+  color: var(--shu);
+}
+.timer-paused {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.dialog-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+/* ---- 2列（PC） ---- */
+.workspace {
+  --split: 60%;
+}
+.pane {
+  min-width: 0;
+}
+.pane-inner {
+  padding: 24px var(--gutter) 48px;
+}
+.pane-tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.pane-tools .btn {
+  min-height: 28px;
+  padding: 2px 8px;
+  font-size: 13px;
+}
+.pane-tools .btn[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.divider {
+  display: none;
+}
+.tabbar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(320px, var(--split)) 9px minmax(320px, 1fr);
+    height: calc(100dvh - var(--bar-h) - 1px);
+  }
+  .pane {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .divider {
+    display: block;
+    position: relative;
+    cursor: col-resize;
+    touch-action: none;
+    background: transparent;
+  }
+  .divider::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 4px;
+    width: 1px;
+    background: var(--rule);
+  }
+  .divider:hover::before,
+  .divider:focus-visible::before,
+  .divider.is-dragging::before {
+    background: var(--ink);
+  }
+  .divider:focus-visible {
+    outline: none;
+  }
+}
+
+/* ---- タブ（スマホ）：ページ全体をスクロール，下にタブを固定 ---- */
+@media (max-width: 1023.98px) {
+  .bar {
+    gap: 8px;
+  }
+  .bar-title .full {
+    display: none;
+  }
+  .bar-back {
+    font-size: 13px;
+  }
+  .timer {
+    font-size: 14px;
+  }
+  .controls .btn {
+    padding: 4px 10px;
+  }
+  html[data-tab='body'] .pane-answer,
+  html[data-tab='answer'] .pane-body {
+    display: none;
+  }
+  .workspace {
+    padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom));
+  }
+  .tabbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    height: var(--tab-h);
+    padding-bottom: env(safe-area-inset-bottom);
+    box-sizing: content-box;
+    background: var(--paper);
+    border-top: 1px solid var(--ink);
+  }
+  .tabbar button {
+    appearance: none;
+    border: 0;
+    border-top: 3px solid transparent;
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .tabbar button[aria-selected='true'] {
+    color: var(--ai);
+    border-top-color: var(--ai);
+    font-weight: 700;
+  }
+  /* キーボードが出ている間はタブを隠す（入力中の行を隠さないため） */
+  html.kbd .tabbar {
+    display: none;
+  }
+  html.kbd .workspace {
+    padding-bottom: 0;
+  }
+  .q,
+  [id^='ref-'] {
+    scroll-margin-top: calc(var(--bar-h) + 16px);
+    scroll-margin-bottom: calc(var(--tab-h) + 16px);
+  }
+}
+
+@media (max-width: 420px) {
+  .timer-paused {
+    display: none;
+  }
+}
+
+/* ---- 解答欄 ---- */
+.answers {
+  max-width: 40em;
+}
+.q-group {
+  margin-bottom: 32px;
+}
+.q-group-title {
+  display: block;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.9;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--ink);
+  margin-bottom: 8px;
+}
+.q-major {
+  font-weight: 700;
+  margin-right: 1em;
+}
+.q {
+  padding: 12px 8px 16px;
+  margin: 0 -8px;
+}
+.q-label {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+}
+.q-points {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 400;
+}
+.q-prompt {
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.9;
+  margin: 4px 0 4px;
+}
+.q-refs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 4px 0 12px;
+  font-size: 13px;
+}
+.q-refs-label {
+  color: var(--ink-2);
+}
+.ref-link,
+.blank-label {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ai);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .ref-link {
+    padding: 6px 0;
+  }
+}
+.q-field {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.blank-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 8px 0 2px;
+}
+.blank-head.end {
+  justify-content: flex-end;
+}
+.blank-label {
+  font-family: var(--serif);
+  font-size: 16px;
+  text-decoration: none;
+}
+.unordered-label {
+  font-size: 13px;
+}
+.count {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.hint {
+  font-size: 13px;
+  margin: 0;
+}
+
+/* 答案用紙の罫線。間隔は入力文字の行の高さ（--ans-lh）に合わせる。
+   枠は下と左右だけの細線。指定行数を超えた分は枠と罫線の外に続く。 */
+.ruled {
+  position: relative;
+}
+.ruled::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--lines) * var(--ans-lh));
+  border: 1px solid var(--ink-2);
+  border-top: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--ans-lh) - 1px),
+    var(--rule) calc(var(--ans-lh) - 1px),
+    var(--rule) var(--ans-lh)
+  );
+  pointer-events: none;
+}
+.ruled-input {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: calc(var(--lines) * var(--ans-lh));
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 16px; /* 16px未満だとiPhoneで拡大されてしまう */
+  line-height: var(--ans-lh);
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.ruled-input:focus {
+  outline: none;
+}
+.ruled:focus-within::before {
+  border-color: var(--ai);
+  border-width: 0 2px 2px;
+}
+
+.line-input {
+  display: block;
+  width: 100%;
+  height: var(--ans-lh);
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid var(--ink-2);
+  border-top: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: var(--ans-lh);
+}
+.line-input:focus {
+  outline: none;
+  border-color: var(--ai);
+  border-width: 0 2px 2px;
+}
+.line-short {
+  max-width: 16em;
+}
+
+.choices {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+.choice {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.7;
+  cursor: pointer;
+}
+.choice:has(input:checked) {
+  border-color: var(--ai);
+}
+.choice input {
+  accent-color: var(--ai);
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  align-self: center;
+}
+.choice-key {
+  font-weight: 700;
+}
+.save-state {
+  font-size: 12px;
+  margin-top: 24px;
+}
+
+/* ---- 図の拡大 ---- */
+.zoom-dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--white);
+}
+.zoom-head {
+  position: sticky;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px var(--gutter);
+  padding-top: calc(8px + env(safe-area-inset-top));
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+}
+.zoom-title {
+  flex: 1;
+  font-family: var(--serif);
+  font-size: 15px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zoom-body {
+  height: calc(100% - 52px - env(safe-area-inset-top));
+  overflow: auto;
+  touch-action: pan-x pan-y;
+  padding: 16px;
+}
+.zoom-body svg {
+  display: block;
+  width: calc(var(--zoom, 1) * 100%);
+  height: auto;
+  max-width: none;
+  margin: 0 auto;
+}

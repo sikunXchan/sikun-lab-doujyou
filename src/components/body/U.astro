@@ -1,0 +1,9 @@
+---
+// 下線①。タップで対応する設問の解答欄へ移動する
+import { circled } from '../../lib/nav.ts';
+interface Props { n: string | number }
+const n = Number(Astro.props.n);
+const t = Astro.locals.problem?.targets[`u${n}`];
+const label = `下線${n}${t ? `、${t.label}へ` : ''}`;
+---
+<span class="u" id={`ref-u${n}`} data-to={t?.id}><a class="u-mark" href={t ? `#q-${t.id}` : undefined} aria-label={label}>{circled(n)}</a><span class="u-text"><slot /></span></span>

@@ -1,0 +1,38 @@
+---
+// 自己採点の画面（?attempt=受験のid）
+import Base from '../../../../layouts/Base.astro';
+import SiteHead from '../../../../components/SiteHead.astro';
+import ResultApp from '../../../../components/result/ResultApp.tsx';
+import { figureSvg, loadProblems, withBase, type Problem } from '../../../../lib/problems.ts';
+import '../../../../styles/pages.css';
+import '../../../../styles/practice.css';
+import '../../../../styles/result.css';
+import '../../../../styles/body-text.css';
+
+export async function getStaticPaths() {
+  const problems = await loadProblems();
+  return problems.map((p) => ({ params: { round: p.round, q: p.q }, props: { problem: p } }));
+}
+const { problem } = Astro.props as { problem: Problem };
+const figures: Record<string, string> = {};
+for (const q of problem.questions) {
+  if (q.explanationFigure) figures[q.explanationFigure] = figureSvg(problem.id, q.explanationFigure) ?? '';
+}
+const short = `${problem.roundTitle} 問${problem.meta.number}`;
+---
+<Base title={`採点 ${short} ${problem.meta.title}｜支援士 記述式演習`}>
+  <div class="page result-page">
+    <SiteHead current="history" />
+    <h1 class="r-title">採点　{short}　{problem.meta.title}</h1>
+    <ResultApp
+      client:load
+      problemId={problem.id}
+      title={problem.meta.title}
+      questions={problem.questions}
+      figures={figures}
+      minutes={problem.meta.minutes}
+      practiceHref={problem.href}
+      historyHref={withBase('history/')}
+    />
+  </div>
+</Base>

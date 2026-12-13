@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHead from '../components/SiteHead.astro';
+import HistoryApp, { type ProblemInfo } from '../components/history/HistoryApp.tsx';
+import { loadProblems } from '../lib/problems.ts';
+import '../styles/pages.css';
+
+const problems: ProblemInfo[] = (await loadProblems()).map((p) => ({
+  id: p.id,
+  label: `${p.roundTitle} 問${p.meta.number}`,
+  title: p.meta.title,
+  tags: p.meta.tags,
+  href: p.href,
+  questions: p.questions,
+}));
+---
+<Base title="履歴｜支援士 記述式演習">
+  <div class="page">
+    <SiteHead current="history" />
+    <h1 class="visually-hidden">履歴</h1>
+    <HistoryApp client:load problems={problems} />
+  </div>
+</Base>

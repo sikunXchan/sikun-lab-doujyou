@@ -1,0 +1,7 @@
+# 見本データ。作成済みの第1回の問題に差し替えたら sample: false にする
+number: 1
+title: ランサムウェア被害への対応
+tags: [インシデント対応, ログ解析, 認証]
+minutes: 75
+totalPoints: 50
+sample: true

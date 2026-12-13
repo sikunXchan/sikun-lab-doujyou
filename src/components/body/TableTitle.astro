@@ -1,0 +1,6 @@
+---
+// 表の題（表の上に中央そろえ）
+interface Props { n: string | number }
+const { n } = Astro.props;
+---
+<p class="table-title" id={`ref-table${n}`}>表{n}　<slot /></p>

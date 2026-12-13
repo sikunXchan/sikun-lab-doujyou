@@ -1,0 +1,8 @@
+---
+// 空欄［　a　］。タップで対応する設問の解答欄へ移動する
+interface Props { id: string }
+const { id } = Astro.props;
+const t = Astro.locals.problem?.targets[`blank-${id}`];
+const label = `空欄${id}${t ? `、${t.label}へ` : ''}`;
+---
+<a class="blank" id={`ref-blank-${id}`} data-to={t?.id} href={t ? `#q-${t.id}` : undefined} aria-label={label}>［　{id}　］</a>

@@ -1,0 +1,79 @@
+---
+// 演習画面
+import { getEntry, render } from 'astro:content';
+import Base from '../../../../layouts/Base.astro';
+import { bodyComponents } from '../../../../components/body/index.ts';
+import PracticeControls from '../../../../components/practice/PracticeControls.tsx';
+import AnswerPanel from '../../../../components/practice/AnswerPanel.tsx';
+import { loadProblems, refTargets, withBase, type Problem } from '../../../../lib/problems.ts';
+import '../../../../styles/body-text.css';
+import '../../../../styles/practice.css';
+import '../../../../styles/print.css';
+
+export async function getStaticPaths() {
+  const problems = await loadProblems();
+  return problems.map((p) => ({ params: { round: p.round, q: p.q }, props: { problem: p } }));
+}
+
+const { problem } = Astro.props as { problem: Problem };
+const entry = await getEntry('bodies', problem.id);
+if (!entry) throw new Error(`content/rounds/${problem.id}/body.mdx がない`);
+// 本文の部品（下線・空欄・図）から参照する情報
+Astro.locals.problem = { id: problem.id, targets: refTargets(problem.questions) };
+const { Content } = await render(entry);
+
+const cfg = {
+  problemId: problem.id,
+  questionIds: problem.questions.map((q) => q.id),
+  points: Object.fromEntries(problem.questions.map((q) => [q.id, q.points])),
+  limitMs: problem.meta.minutes * 60_000,
+  resultHref: `${problem.href}result/`,
+};
+const short = `${problem.roundTitle} 問${problem.meta.number}`;
+---
+<Base title={`${short} ${problem.meta.title}｜支援士 記述式演習`}>
+  <header class="bar">
+    <a class="bar-back" href={withBase('/')}>一覧</a>
+    <h1 class="bar-title">{short}<span class="full">{problem.meta.title}</span></h1>
+    <PracticeControls client:load {...cfg} />
+  </header>
+  <div class="workspace" id="workspace">
+    <section class="pane pane-body" id="pane-body" role="tabpanel" aria-label="問題文">
+      <div class="pane-inner">
+        <div class="pane-tools" role="group" aria-label="問題文の文字の大きさ">
+          <span>文字</span>
+          <button type="button" class="btn" data-size-button="m" aria-pressed="true">標準</button>
+          <button type="button" class="btn" data-size-button="l" aria-pressed="false">大</button>
+          <button type="button" class="btn" data-size-button="xl" aria-pressed="false">特大</button>
+        </div>
+        <article class="body-text" data-size="m">
+          <p class="print-only print-head">{short}（{problem.meta.minutes}分）</p>
+          <p class="lead"><b>問{problem.meta.number}</b>{problem.meta.title}に関する次の記述を読んで，設問に答えよ。</p>
+          <Content components={bodyComponents} />
+        </article>
+      </div>
+    </section>
+    <div class="divider" id="divider" role="separator" aria-orientation="vertical" aria-label="問題文と解答欄の幅" aria-valuemin="35" aria-valuemax="75" aria-valuenow="60" tabindex="0"></div>
+    <section class="pane pane-answer" id="pane-answer" role="tabpanel" aria-label="解答">
+      <div class="pane-inner">
+        <AnswerPanel client:load {...cfg} questions={problem.questions} />
+      </div>
+    </section>
+  </div>
+  <nav class="tabbar" role="tablist" aria-label="表示の切り替え">
+    <button type="button" role="tab" data-tab-button="body" aria-selected="true" aria-controls="pane-body">問題文</button>
+    <button type="button" role="tab" data-tab-button="answer" aria-selected="false" aria-controls="pane-answer">解答</button>
+  </nav>
+  <dialog id="zoom" class="zoom-dialog" aria-label="図の拡大">
+    <div class="zoom-head">
+      <span class="zoom-title"></span>
+      <button type="button" class="btn" data-zoom-out aria-label="縮小">縮小</button>
+      <button type="button" class="btn" data-zoom-in aria-label="拡大">拡大</button>
+      <button type="button" class="btn" data-zoom-close>閉じる</button>
+    </div>
+    <div class="zoom-body"></div>
+  </dialog>
+  <script>
+    import '../../../../components/practice/practice-client.ts';
+  </script>
+</Base>

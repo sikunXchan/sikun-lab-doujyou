@@ -1,0 +1,234 @@
+/* 採点画面。朱は○△×と点数だけに使う */
+.result-page {
+  max-width: 760px;
+}
+.r-title {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 16px;
+}
+.r-summary {
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 16px 0;
+  margin-bottom: 32px;
+}
+.r-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.r-score-label {
+  font-weight: 700;
+}
+.r-score-num {
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1.1;
+}
+.r-score-unit {
+  color: var(--shu);
+  font-weight: 700;
+}
+.r-score-sub {
+  font-size: 13px;
+}
+.r-pass {
+  margin: 8px 0;
+}
+.r-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 8px 0;
+}
+.r-meta div {
+  display: flex;
+  gap: 8px;
+}
+.r-meta dt {
+  color: var(--ink-2);
+}
+.r-meta dd {
+  margin: 0;
+}
+.r-overtime {
+  margin: 12px 0 0;
+}
+.r-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 16px;
+}
+.r-index-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--rule);
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 13px;
+}
+.r-index-item .mark-ink {
+  color: var(--shu);
+  font-family: var(--serif);
+  font-size: 15px;
+}
+.r-group {
+  margin-bottom: 40px;
+}
+.r-q {
+  padding: 16px 0 24px;
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: 16px;
+}
+.r-q-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+.r-q-score {
+  font-size: 18px;
+  white-space: nowrap;
+}
+.r-block {
+  margin-top: 16px;
+}
+.r-h {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.r-tag {
+  font-weight: 400;
+  color: var(--ink-2);
+  font-size: 12px;
+  border: 1px solid var(--rule);
+  padding: 0 6px;
+}
+.r-mine,
+.r-model,
+.r-expl {
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.9;
+}
+.r-mine {
+  border-left: 1px solid var(--ink-2);
+  padding-left: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.r-model {
+  padding-left: 12px;
+  border-left: 3px double var(--ink);
+}
+.r-text {
+  white-space: pre-wrap;
+}
+.r-expl {
+  margin: 0 0 0.5em;
+}
+.r-blanks {
+  margin: 0;
+}
+.r-blanks div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+}
+.r-blanks dt {
+  color: var(--ai);
+}
+.r-blanks dd {
+  margin: 0;
+}
+.r-list {
+  margin: 0;
+  padding-left: 1.5em;
+}
+.r-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.r-checks label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 0;
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.7;
+  cursor: pointer;
+}
+.r-checks input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--ink);
+  transform: translateY(3px);
+}
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+/* ○△×：明朝の記号を朱で大きめに */
+.mark-btn {
+  appearance: none;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--serif);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+.mark-btn[aria-pressed='true'] {
+  color: var(--shu);
+  border-color: var(--ink);
+  font-weight: 700;
+}
+.partial {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+}
+.partial input {
+  width: 5em;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--ink-2);
+  border-radius: 0;
+  background: var(--white);
+  font: inherit;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--shu);
+}
+.r-fig {
+  background: var(--white);
+  padding: 16px;
+  margin-top: 8px;
+}
+.r-fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}

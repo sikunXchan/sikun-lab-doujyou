@@ -1,0 +1,78 @@
+/* 印刷：問題文だけを A4 の問題冊子のように */
+.print-only {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 20mm 18mm;
+  }
+  body {
+    background: #fff;
+  }
+  .bar,
+  .tabbar,
+  .divider,
+  .pane-answer,
+  .pane-tools,
+  .zoom-dialog {
+    display: none !important;
+  }
+  html[data-tab] .pane-body {
+    display: block !important;
+  }
+  .workspace {
+    display: block !important;
+    height: auto !important;
+    padding: 0 !important;
+  }
+  .pane {
+    overflow: visible !important;
+  }
+  .pane-inner {
+    padding: 0 !important;
+  }
+  .print-only {
+    display: block;
+  }
+  .print-head {
+    text-align: right;
+    text-indent: 0 !important;
+    font-size: 9pt;
+    color: var(--ink-2);
+  }
+  .body-text {
+    --body-size: 10.5pt !important;
+    max-width: none;
+    line-height: 1.8;
+  }
+  .u-mark {
+    color: var(--ink);
+  }
+  .u-text {
+    text-decoration-color: var(--ink);
+  }
+  .blank {
+    color: var(--ink);
+  }
+  .fig,
+  .log,
+  table {
+    break-inside: avoid;
+  }
+  .fig-frame {
+    padding: 0;
+  }
+  .log-scroll {
+    overflow: visible;
+    background: var(--log-bg);
+  }
+  .log pre {
+    white-space: pre-wrap;
+    font-size: 8pt;
+    width: auto;
+  }
+  h2 {
+    break-after: avoid;
+  }
+}

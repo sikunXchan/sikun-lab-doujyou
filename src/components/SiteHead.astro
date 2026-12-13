@@ -1,0 +1,12 @@
+---
+import { withBase } from '../lib/problems.ts';
+interface Props { current: 'list' | 'history' }
+const { current } = Astro.props;
+---
+<header class="site-head">
+  <a class="site-name" href={withBase('/')}>支援士 記述式演習</a>
+  <nav class="site-nav" aria-label="サイト内">
+    <a href={withBase('/')} aria-current={current === 'list' ? 'page' : undefined}>問題一覧</a>
+    <a href={withBase('history/')} aria-current={current === 'history' ? 'page' : undefined}>履歴</a>
+  </nav>
+</header>

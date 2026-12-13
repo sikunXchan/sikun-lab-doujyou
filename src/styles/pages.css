@@ -1,0 +1,75 @@
+/* 一覧・履歴・採点のページ */
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.filter-label {
+  color: var(--ink-2);
+  margin-right: 4px;
+}
+.filter .btn {
+  min-height: 28px;
+  padding: 2px 10px;
+  font-size: 13px;
+}
+.filter .btn[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.list-table {
+  min-width: 640px;
+}
+.list-title {
+  font-family: var(--serif);
+  font-size: 15px;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.tags {
+  font-size: 13px;
+}
+/* 得点は朱（赤ペンの代わり） */
+.score {
+  color: var(--shu);
+  font-weight: 700;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+.history-table {
+  min-width: 720px;
+}
+.small {
+  font-size: 12px;
+}
+.marks-cell {
+  font-size: 12px;
+}
+.mini-mark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.mini-label {
+  color: var(--ink-2);
+}
+.mark-ink {
+  color: var(--shu);
+  font-family: var(--serif);
+  font-size: 14px;
+}
+.tag-table {
+  max-width: 560px;
+}

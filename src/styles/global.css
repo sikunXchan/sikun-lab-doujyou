@@ -1,0 +1,254 @@
+/* 全体の土台：色・書体・余白。紙の問題冊子と答案用紙を手本にする。 */
+
+/* Webフォントは端末に書体が無いときだけ使われる（font-family の後ろに置く）。
+   unicode-range で分割されているので，画面に出た文字の範囲だけ読み込まれる。 */
+@import '@fontsource/noto-serif-jp/400.css';
+@import '@fontsource/noto-serif-jp/700.css';
+@import '@fontsource/noto-sans-jp/400.css';
+@import '@fontsource/noto-sans-jp/700.css';
+
+/* ログ用の等幅：英数字の幅を和文のちょうど半分（0.5em）にして，空白でそろえた桁がずれないようにする。
+   JetBrains Mono の字幅は0.6emなので 5/6 に縮める（ログの文字サイズは英数字が13pxになるように決める）。 */
+@font-face {
+  font-family: 'Log Mono';
+  src:
+    local('JetBrains Mono'),
+    url('../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 83.333%;
+  unicode-range: U+0000-00FF, U+2010-2027;
+}
+
+:root {
+  --paper: #faf8f3;
+  --ink: #1c1b19;
+  --ink-2: #6e6a63;
+  --rule: #d8d3c8;
+  --ai: #22385c;
+  --ai-wash: rgba(34, 56, 92, 0.12);
+  --shu: #b3261e;
+  --log-bg: #f1eee6;
+  --white: #fff;
+
+  --serif: 'Hiragino Mincho ProN', 'Hiragino Mincho Pro', 'YuMincho', 'Yu Mincho', 'Noto Serif JP', serif;
+  --sans: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'YuGothic', 'Noto Sans JP', sans-serif;
+  --mono: 'Log Mono', 'Noto Sans Mono CJK JP', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', monospace;
+
+  --body-size: 16px;
+  --body-lh: 1.9;
+  --ans-lh: 32px; /* 解答欄の1行の高さ＝罫線の間隔 */
+
+  --gutter: 16px;
+  --bar-h: 48px;
+  --tab-h: 56px;
+
+  color-scheme: light;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.6;
+  font-feature-settings: 'palt' 0;
+}
+
+a {
+  color: var(--ai);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ai);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-size: inherit;
+  margin: 0;
+}
+
+.num,
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ボタン：四角。塗りは墨（提出など）か無地（枠線のみ）の2種類だけ */
+.btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn:disabled {
+  border-color: var(--rule);
+  color: var(--ink-2);
+  cursor: not-allowed;
+}
+.btn-ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+.btn-ink:disabled {
+  background: var(--rule);
+  border-color: var(--rule);
+  color: var(--ink-2);
+}
+@media (pointer: coarse) {
+  .btn {
+    min-height: 40px;
+  }
+}
+
+/* 一覧・履歴など読み物でないページの枠 */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) 64px;
+}
+.site-head {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  padding: 16px 0;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 24px;
+}
+.site-name {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.site-nav {
+  display: flex;
+  gap: 16px;
+}
+.site-nav a[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.section-title {
+  font-weight: 700;
+  font-size: 15px;
+  margin: 32px 0 8px;
+}
+.lead-note {
+  color: var(--ink-2);
+  margin: 0 0 16px;
+}
+
+/* 表（一覧・履歴・本文共通）：縦横とも罫線，見出し行は太字のみ */
+table.grid {
+  border-collapse: collapse;
+  width: 100%;
+}
+table.grid th,
+table.grid td {
+  border: 1px solid var(--rule);
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+}
+table.grid th {
+  font-weight: 700;
+}
+table.grid td.num,
+table.grid th.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.notice {
+  border-left: 3px solid var(--ai);
+  padding: 8px 12px;
+  margin: 0 0 16px;
+  background: var(--white);
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+/* 移動先を2秒だけ薄い藍で示す */
+.is-flash {
+  animation: flash 2s ease-out;
+}
+@keyframes flash {
+  0%,
+  60% {
+    background-color: var(--ai-wash);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-flash {
+    animation: none;
+    background-color: var(--ai-wash);
+  }
+}
+
+dialog {
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 24px;
+  max-width: min(480px, calc(100vw - 32px));
+}
+dialog::backdrop {
+  background: rgba(28, 27, 25, 0.4);
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}

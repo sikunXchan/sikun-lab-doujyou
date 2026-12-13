@@ -1,0 +1,170 @@
+/* 問題文（本文）：明朝16px，行間1.9，1行は最大40字程度 */
+.body-text {
+  font-family: var(--serif);
+  font-size: var(--body-size);
+  line-height: var(--body-lh);
+  max-width: 40em;
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+.body-text[data-size='s'] {
+  --body-size: 15px;
+}
+.body-text[data-size='l'] {
+  --body-size: 18px;
+}
+.body-text[data-size='xl'] {
+  --body-size: 20px;
+}
+.body-text p {
+  margin: 0 0 0.25em;
+  text-indent: 1em;
+}
+.body-text .lead {
+  text-indent: 0;
+  margin-bottom: 1em;
+}
+.body-text .lead b {
+  margin-right: 1em;
+}
+.body-text h2 {
+  font-size: 1em;
+  font-weight: 700;
+  margin: 1.5em 0 0.25em;
+}
+.body-text ul,
+.body-text ol {
+  margin: 0.25em 0 0.5em;
+  padding-left: 1.5em;
+}
+.body-text li {
+  margin: 0;
+}
+
+/* 下線①：藍の実線，番号は丸数字 */
+.u {
+  cursor: pointer;
+  border-radius: 1px;
+}
+.u-mark {
+  color: var(--ai);
+  text-decoration: none;
+  margin-right: 0.05em;
+}
+.u-text {
+  text-decoration-line: underline;
+  text-decoration-color: var(--ai);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  text-decoration-skip-ink: none;
+}
+
+/* 空欄［　a　］：形のまま藍色 */
+.blank {
+  color: var(--ai);
+  text-decoration: none;
+  white-space: nowrap;
+  font-family: var(--serif);
+}
+
+/* 図：線画のまま白い背景，題は下に中央そろえ */
+.fig,
+.log {
+  margin: 1.25em 0;
+  max-width: none;
+}
+.fig-frame {
+  display: block;
+  width: 100%;
+  background: var(--white);
+  padding: 16px;
+  cursor: zoom-in;
+}
+.fig-frame svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.fig figcaption,
+.log figcaption {
+  text-align: center;
+  margin-top: 0.5em;
+  font-size: 1em;
+}
+
+/* ログ：等幅・折り返しなし・横スクロール。右端の影で続きがあることを示す */
+.log-scroll {
+  overflow-x: auto;
+  background:
+    linear-gradient(to left, var(--log-bg) 40%, rgba(241, 238, 230, 0)) right center / 32px 100% no-repeat local,
+    radial-gradient(farthest-side at 100% 50%, rgba(28, 27, 25, 0.16), rgba(28, 27, 25, 0)) right center / 12px 100%
+      no-repeat scroll,
+    var(--log-bg);
+  -webkit-overflow-scrolling: touch;
+}
+.log pre {
+  margin: 0;
+  padding: 12px 16px;
+  font-family: var(--mono);
+  font-size: 15.6px; /* 英数字は 15.6 × 5/6 ＝ 13px，和文は全角 15.6px（英数字のちょうど2倍の幅） */
+  line-height: 1.6;
+  white-space: pre;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  tab-size: 4;
+  background: transparent;
+  width: max-content;
+  min-width: 100%;
+}
+.log code {
+  font: inherit;
+}
+
+/* 表：縦横とも罫線，見出し行は太字のみ（背景色なし） */
+.body-text table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0 0 1.25em;
+  font-size: 0.9375em;
+  line-height: 1.7;
+}
+.body-text th,
+.body-text td {
+  border: 1px solid var(--ink);
+  padding: 4px 8px;
+  vertical-align: top;
+  text-align: left;
+}
+.body-text th {
+  font-weight: 700;
+  text-align: center;
+}
+.body-text td code,
+.body-text p code {
+  font-family: var(--mono);
+  font-size: 0.875em;
+}
+.table-title {
+  text-align: center !important;
+  text-indent: 0 !important;
+  margin: 1.25em 0 0.25em !important;
+}
+
+.note {
+  font-size: 0.8125em;
+  line-height: 1.7;
+  color: var(--ink-2);
+  margin: 0.25em 0 1em;
+}
+.note p {
+  text-indent: 0;
+}
+
+/* 図の中の文字はゴシック */
+.fig-frame svg,
+.zoom-body svg,
+.r-fig svg {
+  font-family: var(--sans);
+}

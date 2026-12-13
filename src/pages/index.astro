@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHead from '../components/SiteHead.astro';
+import ProblemTable, { type Row } from '../components/list/ProblemTable.tsx';
+import { loadProblems, withBase } from '../lib/problems.ts';
+import '../styles/pages.css';
+
+const problems = await loadProblems();
+const rows: Row[] = problems.map((p) => ({
+  id: p.id,
+  roundTitle: p.roundTitle,
+  number: p.meta.number,
+  title: p.meta.title,
+  tags: p.meta.tags,
+  minutes: p.meta.minutes,
+  count: p.questions.length,
+  sample: p.meta.sample,
+  href: p.href,
+  questions: p.questions,
+}));
+---
+<Base title="問題一覧｜支援士 記述式演習">
+  <div class="page">
+    <SiteHead current="list" />
+    <h1 class="section-title" style="margin-top:0">問題一覧</h1>
+    <p class="lead-note">情報処理安全確保支援士試験 午後（科目B）形式のオリジナル問題です。解答はこの端末のブラウザに保存されます。</p>
+    <ProblemTable client:load rows={rows} historyHref={withBase('history/')} />
+  </div>
+</Base>

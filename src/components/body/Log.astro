@@ -1,0 +1,11 @@
+---
+// ログ（図として番号を付ける）。中身はコードブロック（```text … ```）で書く
+interface Props { n: string | number; title: string }
+const { n, title } = Astro.props;
+---
+<figure class="log" id={`ref-fig${n}`}>
+  <div class="log-scroll" tabindex="0" role="region" aria-label={`図${n}　${title}（横にスクロールできます）`}>
+    <slot />
+  </div>
+  <figcaption>図{n}　{title}</figcaption>
+</figure>
