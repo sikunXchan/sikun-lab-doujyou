@@ -31,7 +31,7 @@ const fig = (f?: string) => (f ? figureSvg(problem.id, f) : undefined);
       <a class="btn" href={`${problem.href}result/`}>自分の解答を採点する</a>
       <a class="btn" href={withBase('scoring/')}>採点基準・配点の方針</a>
       <ShareButton client:idle path={problem.href} text={shareTextOf(problem)} label="この問題を共有" />
-      <ProblemTextShare client:idle info={tx.info} bodyText={tx.bodyText} questions={problem.questions} fileName={`${tx.fileName}-answers`} />
+      <ProblemTextShare client:idle info={tx.info} bodyText={tx.bodyText} questions={problem.questions} fileName={`${tx.fileName}-answers`} pdfHref={`${problem.href}print/?auto=1`} />
     </div>
     <Overview problem={problem} />
     {groupQuestions(problem.questions).map((g) => (

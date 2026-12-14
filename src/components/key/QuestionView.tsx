@@ -42,7 +42,7 @@ export interface Grading {
   answer: AnswerValue | undefined;
   grades: Record<string, Grade>;
   overtime: boolean;
-  onChange: (key: string, g: Grade) => void;
+  onChange?: (key: string, g: Grade) => void; // なければ見るだけ（印刷用）
 }
 
 interface Props {
@@ -134,7 +134,7 @@ function PartView(props: {
   const isWord = p.kind !== 'text';
 
   const toggle = (i: number) => {
-    if (!grading) return;
+    if (!grading?.onChange) return;
     const checks = grade.checks.slice();
     while (checks.length < p.keyPoints.length) checks.push(false);
     checks[i] = !checks[i];
@@ -173,7 +173,7 @@ function PartView(props: {
       {p.keyPoints.length > 0 && (
         <div class="r-block">
           <h4 class="r-h">採点の要点{props.any && <span class="muted small">（1つの解答で，どれか1つを満たせば○）</span>}</h4>
-          {grading ? (
+          {grading?.onChange ? (
             <ul class="r-checks">
               {p.keyPoints.map((k, i) => (
                 <li key={i}>
@@ -194,7 +194,19 @@ function PartView(props: {
         </div>
       )}
       <Criteria part={p} isWord={isWord} />
-      {grading && (
+      {grading && !grading.onChange && (
+        <p class="r-self">
+          自己採点：
+          {grade.mark ? (
+            <span class={`score ${markClass(grade.mark)}`}>
+              {markSymbol(grade.mark)}　{fmtPoint(score ?? 0)}点
+            </span>
+          ) : (
+            <span class="muted">未採点</span>
+          )}
+        </p>
+      )}
+      {grading?.onChange && (
         <div class="r-block r-marking">
           <h4 class="r-h" id={`rm-${p.key}`}>
             採点
@@ -209,7 +221,7 @@ function PartView(props: {
                 aria-pressed={grade.mark === m}
                 aria-label={`${markSymbol(m)} ${name}`}
                 title={name}
-                onClick={() => grading.onChange(p.key, { ...grade, mark: m, auto: false })}
+                onClick={() => grading.onChange!(p.key, { ...grade, mark: m, auto: false })}
               >
                 {markSymbol(m)}
               </button>

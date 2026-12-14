@@ -161,6 +161,7 @@ export default function ResultApp(props: Props) {
         <ShareTextButton
           label="問題と自分の解答を共有"
           fileName={`${props.fileName}-mine`}
+          pdfHref={`${props.practiceHref}print/?attempt=${encodeURIComponent(a.id)}&auto=1`}
           text={() =>
             buildProblemText({
               info: { ...props.textInfo, url: props.textInfo.url && new URL(props.textInfo.url, location.origin).href },
@@ -172,7 +173,7 @@ export default function ResultApp(props: Props) {
             })
           }
         />
-        <span class="muted small">問題文・自分の解答・解答例・採点基準・解説を1つのテキストにします。AIに貼り付けて質問するときなどに。</span>
+        <span class="muted small">問題文・自分の解答・解答例・採点基準・解説を1つにまとめます（PDF・テキスト）。AIに渡して質問するときなどに。</span>
       </div>
 
       {props.children}

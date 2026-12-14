@@ -1,0 +1,68 @@
+---
+// 印刷・PDF用：問題文・設問・解答例・採点基準・解説・全体の解説を1ページに並べる（?attempt= で自分の解答も）
+import { getEntry, render } from 'astro:content';
+import Base from '../../../../layouts/Base.astro';
+import { bodyComponents } from '../../../../components/body/index.ts';
+import PrintQuestions from '../../../../components/print/PrintQuestions.tsx';
+import { ScoreTable } from '../../../../components/key/QuestionView.tsx';
+import { figureSvg, loadProblems, refTargets, shortName, type Problem } from '../../../../lib/problems.ts';
+import '../../../../styles/practice.css';
+import '../../../../styles/result.css';
+import '../../../../styles/body-text.css';
+import '../../../../styles/print-page.css';
+
+export async function getStaticPaths() {
+  const problems = await loadProblems();
+  return problems.map((p) => ({ params: { series: p.series, round: p.round, q: p.q }, props: { problem: p } }));
+}
+const { problem } = Astro.props as { problem: Problem };
+const short = shortName(problem);
+
+Astro.locals.problem = { id: problem.id, targets: refTargets(problem.questions) };
+const body = await getEntry('bodies', problem.id);
+const { Content: Body } = await render(body!);
+const commentary = await getEntry('commentaries', problem.id);
+const { Content: Commentary } = await render(commentary!);
+
+const figures: Record<string, string> = {};
+for (const q of problem.questions) {
+  if (q.explanationFigure) figures[q.explanationFigure] = figureSvg(problem.id, q.explanationFigure) ?? '';
+}
+---
+<Base title={`${short} ${problem.meta.title}（${problem.seriesTitle}）PDF｜しくん道場`} description={problem.meta.lead}>
+  <meta name="robots" content="noindex" slot="head" />
+  <div class="print-page">
+    <header class="pr-head">
+      <p class="pr-site">しくん道場　{problem.seriesTitle}</p>
+      <h1 class="pr-title">{short}　{problem.meta.title}</h1>
+      <p class="pr-meta">制限時間 {problem.meta.timeLimit}分　{problem.meta.totalPoints}点満点　<a href={problem.href} data-abs>{problem.href}</a></p>
+    </header>
+
+    <section class="pr-body">
+      <h2 class="pr-h2">問題文</h2>
+      <article class="body-text" data-size="m">
+        <p class="lead"><b>問{problem.meta.number}</b>{problem.meta.lead}</p>
+        <Body components={bodyComponents} />
+      </article>
+    </section>
+
+    <section class="pr-answers">
+      <PrintQuestions client:load problemId={problem.id} questions={problem.questions} figures={figures} />
+    </section>
+
+    <section class="pr-commentary">
+      <h2 class="pr-h2">全体の解説</h2>
+      <div class="body-text commentary" data-size="m">
+        <Commentary components={bodyComponents} />
+      </div>
+      <h2 class="pr-h2">配点表</h2>
+      <ScoreTable questions={problem.questions} />
+    </section>
+  </div>
+  <script is:inline>
+    // 問題のURLは，開いているサイトの絶対URLで書く（PDFにしたときに使えるように）
+    document.querySelectorAll('a[data-abs]').forEach((a) => {
+      a.textContent = a.href;
+    });
+  </script>
+</Base>

@@ -195,8 +195,8 @@ test('問題と自分の解答をテキストで共有できる', async ({ page,
   const btn = page.getByRole('button', { name: '問題と自分の解答を共有' });
   await btn.click();
   await expect(page.getByRole('button', { name: 'テキストをコピー' })).toBeVisible();
-  // ファイルで保存
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /ファイルで保存/ }).click()]);
+  // テキストで保存
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /テキストで保存/ }).click()]);
   expect(download.suggestedFilename()).toBe('shikun-dojo-scenario-01-q1-mine.md');
   const text = await (await import('node:fs/promises')).readFile((await download.path())!, 'utf8');
   expect(text).toContain('# セキュリティシナリオ 第1回 問1「ランサムウェア被害へのインシデント対応」');
@@ -221,7 +221,7 @@ test('問題と自分の解答をテキストで共有できる', async ({ page,
 test('解答・解説ページから問題と解答例をテキストで保存できる', async ({ page }) => {
   await page.goto('/scenario/01/q1/answer/');
   await page.getByRole('button', { name: '問題と解答例を共有' }).click();
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /ファイルで保存/ }).click()]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /テキストで保存/ }).click()]);
   const text = await (await import('node:fs/promises')).readFile((await download.path())!, 'utf8');
   expect(text).toContain('## 設問と解答例');
   expect(text).not.toContain('自分の解答');
@@ -276,4 +276,35 @@ test('問題文にマーカーを引いて消せる', async ({ page }) => {
   });
   await bar.getByRole('button', { name: '消す' }).click();
   await expect(body.locator('mark.hl')).toHaveCount(0);
+});
+
+test('問題と自分の解答をPDF用のページで開ける', async ({ page, context }) => {
+  await page.goto('/scenario/01/q1/');
+  await page.waitForSelector('.controls .btn');
+  await answerTab(page);
+  await page.locator('#ans-1').fill('メモリ上の痕跡を保全するため');
+  await submit(page);
+  await page.getByRole('button', { name: '問題と自分の解答を共有' }).click();
+  const [pdf] = await Promise.all([context.waitForEvent('page'), page.getByRole('link', { name: 'PDFで保存' }).click()]);
+  await expect(pdf).toHaveURL(/\/scenario\/01\/q1\/print\/\?attempt=.+&auto=1$/);
+  // 問題文（図・ログ・表）と，自分の解答・自己採点・解答例・全体の解説が1ページに並ぶ
+  await expect(pdf.locator('.pr-title')).toContainText('第1回 問1');
+  await expect(pdf.locator('.pr-body figure svg').first()).toBeVisible();
+  await expect(pdf.locator('.pr-summary')).toContainText('自己採点');
+  await expect(pdf.locator('#r-1')).toContainText('メモリ上の痕跡を保全するため');
+  await expect(pdf.locator('#r-1 .r-self')).toContainText('自己採点');
+  await expect(pdf.locator('#r-2-3 .r-model')).toContainText('LSASS');
+  await expect(pdf.locator('.pr-commentary')).toContainText('学習のポイント');
+  await expect(pdf.locator('.pr-meta a')).toHaveText(/^https?:\/\/.+\/scenario\/01\/q1\/$/);
+  // 採点のボタンは出さない
+  await expect(pdf.locator('.mark-btn')).toHaveCount(0);
+});
+
+test('解答・解説ページからPDF用のページ（解答例だけ）を開ける', async ({ page, context }) => {
+  await page.goto('/scenario/01/q1/answer/');
+  await page.getByRole('button', { name: '問題と解答例を共有' }).click();
+  const [pdf] = await Promise.all([context.waitForEvent('page'), page.getByRole('link', { name: 'PDFで保存' }).click()]);
+  await expect(pdf).toHaveURL(/\/print\/\?auto=1$/);
+  await expect(pdf.getByRole('heading', { name: '設問と解答例' })).toBeVisible();
+  await expect(pdf.getByText('自分の解答')).toHaveCount(0);
 });

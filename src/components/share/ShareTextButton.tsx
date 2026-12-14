@@ -1,10 +1,11 @@
-// 問題と解答をテキストで共有するボタン。コピー・ファイル保存・（スマホなら）ほかのアプリへ送る を選ぶ。
+// 問題と解答を共有するボタン。PDF（印刷の画面から保存）・テキストのコピー・ファイル保存・（スマホなら）ほかのアプリへ送る を選ぶ。
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 interface Props {
   label: string;
   text: () => string; // 押したときに作る
   fileName: string; // 拡張子なし
+  pdfHref?: string; // 印刷・PDF用のページ（新しいタブで開いて印刷の画面を出す）
 }
 
 export default function ShareTextButton(props: Props) {
@@ -70,11 +71,16 @@ export default function ShareTextButton(props: Props) {
       </button>
       {open && (
         <div class="share-menu" role="group" aria-label={props.label}>
+          {props.pdfHref && (
+            <a class="share-item" href={props.pdfHref} target="_blank" rel="noopener" onClick={() => setOpen(false)}>
+              PDFで保存
+            </a>
+          )}
           <button type="button" class="share-item" onClick={copy}>
             テキストをコピー
           </button>
           <button type="button" class="share-item" onClick={save}>
-            ファイルで保存（.md）
+            テキストで保存（.md）
           </button>
           {canShare && (
             <button type="button" class="share-item" onClick={send}>
