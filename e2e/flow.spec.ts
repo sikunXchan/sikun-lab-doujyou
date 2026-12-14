@@ -244,6 +244,15 @@ test('問題文にマーカーを引いて消せる', async ({ page }) => {
   });
   const bar = page.getByRole('toolbar', { name: 'マーカー' });
   await expect(bar).toBeVisible();
+  if (test.info().project.name === 'iphone') {
+    // スマホは帯を画面の下（タブのすぐ上）に置き，選択の近くに出るOSのメニューと重ねない
+    const b = (await bar.boundingBox())!;
+    const tab = (await page.locator('.tabbar').boundingBox())!;
+    const selBottom = await page.evaluate(() => window.getSelection()!.getRangeAt(0).getBoundingClientRect().bottom);
+    expect(b.y + b.height).toBeLessThanOrEqual(tab.y);
+    expect(b.y + b.height).toBeGreaterThan(tab.y - 30);
+    expect(b.y).toBeGreaterThan(selBottom + 100);
+  }
   await bar.getByRole('button', { name: 'マーカー' }).click();
   await expect(bar).toBeHidden();
   await expect(body.locator('mark.hl')).toHaveText('Y社は，従業員800名の精密部品メーカー');

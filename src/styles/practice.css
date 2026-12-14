@@ -514,3 +514,13 @@
 .marker-bar button:focus-visible {
   filter: brightness(1.3);
 }
+/* スマホ：画面の下に固定した帯は大きめに */
+.marker-bar.docked {
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.28);
+}
+.marker-bar.docked button {
+  min-width: 96px;
+  min-height: 46px;
+  font-size: 15px;
+}

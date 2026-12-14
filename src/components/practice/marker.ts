@@ -105,6 +105,8 @@ export function initMarker() {
     range = null;
     tapped = null;
   };
+  const coarse = window.matchMedia('(pointer: coarse)');
+  const docked = () => coarse.matches;
   const place = () => {
     if (bar.hidden) return;
     const r = (tapped ?? range)?.getBoundingClientRect();
@@ -112,8 +114,17 @@ export function initMarker() {
     const bw = bar.offsetWidth;
     const bh = bar.offsetHeight;
     const tabbar = document.querySelector<HTMLElement>('.tabbar');
-    const bottomLimit = window.innerHeight - (tabbar && tabbar.offsetParent ? tabbar.offsetHeight : 0) - 8;
-    // スマホは選択の上にOSのメニューが出るので，帯は下に置く（入らなければ上）
+    // タブ（問題文／解答）は position: fixed なので offsetParent では見えているか分からない。位置で測る
+    const tr = tabbar?.getBoundingClientRect();
+    const bottomLimit = (tr && tr.height > 0 ? Math.min(tr.top, window.innerHeight) : window.innerHeight) - 8;
+    if (docked()) {
+      // スマホ：OSのメニュー（コピー・調べる…）は選択の上にも下にも出るので，帯は画面の下（タブの上）に固定する
+      bar.classList.add('docked');
+      bar.style.top = `${bottomLimit - bh - 4}px`;
+      bar.style.left = `${(window.innerWidth - bw) / 2}px`;
+      return;
+    }
+    bar.classList.remove('docked');
     let top = r.bottom + 10;
     if (top + bh > bottomLimit) top = r.top - bh - 10;
     top = Math.max(8, Math.min(top, bottomLimit - bh));
