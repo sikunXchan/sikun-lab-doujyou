@@ -185,52 +185,95 @@ test('問題を共有できる（共有シートがない端末ではメニュ�
   await expect(x).toHaveCount(0);
 });
 
-test('自分のAIに採点してもらい，結果を貼り付けて反映する', async ({ page, context, isMobile }) => {
+test('問題と自分の解答をテキストで共有できる', async ({ page, context, isMobile }) => {
   await page.goto('/scenario/01/q1/');
   await page.waitForSelector('.controls .btn');
   await answerTab(page);
   await page.locator('#ans-1').fill('メモリ上の痕跡を保全するため');
   await submit(page);
 
-  const panel = page.locator('.ai-panel');
-  await expect(panel.getByRole('heading', { name: 'AIに採点・解説してもらう' })).toBeVisible();
-  // 依頼文：問題文・自分の解答・採点ID が入っている
-  await panel.getByText(/依頼文を見る/).click();
-  const prompt = panel.getByRole('textbox', { name: 'AIへの依頼文' });
-  await expect(prompt).toHaveValue(/私の解答：メモリ上の痕跡を保全するため/);
-  await expect(prompt).toHaveValue(/【採点ID: 2-5#b】/);
-  await expect(prompt).toHaveValue(/［下線①：FS1の電源は切らなかった］/);
-  await expect(prompt).toHaveValue(/```svg/);
+  const btn = page.getByRole('button', { name: '問題と自分の解答を共有' });
+  await btn.click();
+  await expect(page.getByRole('button', { name: 'テキストをコピー' })).toBeVisible();
+  // ファイルで保存
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /ファイルで保存/ }).click()]);
+  expect(download.suggestedFilename()).toBe('shikun-dojo-scenario-01-q1-mine.md');
+  const text = await (await import('node:fs/promises')).readFile((await download.path())!, 'utf8');
+  expect(text).toContain('# セキュリティシナリオ 第1回 問1「ランサムウェア被害へのインシデント対応」');
+  expect(text).toContain('/scenario/01/q1/');
+  expect(text).toContain('［下線①：FS1の電源は切らなかった］');
+  expect(text).toContain('```svg');
+  expect(text).toContain('自分の解答：メモリ上の痕跡を保全するため');
+  expect(text).toContain('解答例：LSASS');
+  expect(text).toContain('△の条件：');
+  // コピー
   if (!isMobile) {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await panel.getByRole('button', { name: '依頼文をコピー' }).click();
-    await expect(panel.locator('.ai-msg').first()).toContainText('コピーしました');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('【採点ID: 1】');
+    await btn.click();
+    await page.getByRole('button', { name: 'テキストをコピー' }).click();
+    await expect(page.locator('.r-share .share-msg')).toContainText('コピーしました');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('自分の解答：メモリ上の痕跡を保全するため');
   }
-
-  // AIの返答を貼り付けて反映する
-  await panel.getByText('AIの採点を反映する').click();
-  await panel.getByRole('textbox', { name: 'AIの採点結果' }).fill('採点結果\n1: ○\n2-1#1: △\n2-3: ×\n99: ○');
-  await panel.getByRole('button', { name: '反映する' }).click();
-  await expect(panel.locator('.ai-import .ai-msg')).toContainText('3件の採点を反映しました');
-  await expect(panel.locator('.ai-import .ai-msg')).toContainText('読み取れなかった行：99');
-  await expect(page.locator('#r-1 .r-q-score')).toContainText('4点');
-  await expect(page.locator('#r-1 .r-tag', { hasText: 'AIの採点' })).toBeVisible();
-  // 順不同の1つ目が△（1点），2つ目は未入力で×
-  await expect(page.locator('#r-2-1 .r-q-score')).toContainText('1点');
-  // 反映した採点は保存される
-  await page.waitForTimeout(300);
-  await page.reload();
-  await expect(page.locator('#r-1 .r-q-score')).toContainText('4点');
+  // AIの採点パネルはもうない
+  await expect(page.locator('.ai-panel')).toHaveCount(0);
 });
 
-test('解答・解説ページから，AIへの解説の依頼文を作れる', async ({ page }) => {
+test('解答・解説ページから問題と解答例をテキストで保存できる', async ({ page }) => {
   await page.goto('/scenario/01/q1/answer/');
-  const panel = page.locator('.ai-panel');
-  await expect(panel.getByRole('heading', { name: 'AIに解説してもらう' })).toBeVisible();
-  await panel.getByText(/依頼文を見る/).click();
-  const prompt = panel.getByRole('textbox', { name: 'AIへの依頼文' });
-  await expect(prompt).toHaveValue(/解答例：LSASS/);
-  await expect(prompt).not.toHaveValue(/私の解答/);
-  await expect(panel.getByText('AIの採点を反映する')).toHaveCount(0);
+  await page.getByRole('button', { name: '問題と解答例を共有' }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /ファイルで保存/ }).click()]);
+  const text = await (await import('node:fs/promises')).readFile((await download.path())!, 'utf8');
+  expect(text).toContain('## 設問と解答例');
+  expect(text).not.toContain('自分の解答');
+});
+
+test('問題文にマーカーを引いて消せる', async ({ page }) => {
+  await page.goto('/scenario/01/q1/');
+  await page.waitForSelector('.controls .btn');
+  const body = page.locator('.pane-body .body-text');
+  // 「〔Y社の概要〕」の次の段落の最初の文を選ぶ
+  await body.evaluate((root) => {
+    const p = [...root.querySelectorAll('p')].find((x) => x.textContent!.startsWith('Y社は'))!;
+    const t = p.firstChild as Text;
+    const r = document.createRange();
+    r.setStart(t, 0);
+    r.setEnd(t, t.data.indexOf('であり'));
+    const sel = window.getSelection()!;
+    sel.removeAllRanges();
+    sel.addRange(r);
+  });
+  const bar = page.getByRole('toolbar', { name: 'マーカー' });
+  await expect(bar).toBeVisible();
+  await bar.getByRole('button', { name: 'マーカー' }).click();
+  await expect(bar).toBeHidden();
+  await expect(body.locator('mark.hl')).toHaveText('Y社は，従業員800名の精密部品メーカー');
+
+  // 下線にまたがって引いても，下線の番号には引かない。タップで設問へは移らない
+  await body.evaluate((root) => {
+    const u = root.querySelector('#ref-u1')!;
+    const r = document.createRange();
+    r.setStartBefore(u);
+    r.setEndAfter(u);
+    window.getSelection()!.removeAllRanges();
+    window.getSelection()!.addRange(r);
+  });
+  await bar.getByRole('button', { name: 'マーカー' }).click();
+  await expect(body.locator('#ref-u1 mark.hl')).toHaveText('FS1の電源は切らなかった');
+  await expect(body.locator('#ref-u1 .u-mark mark')).toHaveCount(0);
+
+  // 引いた所をタップすると「消す／全部消す」
+  await body.locator('mark.hl').first().click();
+  await expect(bar.getByRole('button', { name: '消す', exact: true })).toBeVisible();
+  await bar.getByRole('button', { name: '消す', exact: true }).click();
+  await expect(body.locator('mark.hl')).toHaveCount(1);
+  await expect(body.locator('p', { hasText: 'Y社は，従業員800名' }).first()).toContainText('Y社は，従業員800名の精密部品メーカーであり');
+  // 選び直して「消す」
+  await body.evaluate((root) => {
+    const r = document.createRange();
+    r.selectNodeContents(root.querySelector('#ref-u1')!);
+    window.getSelection()!.removeAllRanges();
+    window.getSelection()!.addRange(r);
+  });
+  await bar.getByRole('button', { name: '消す' }).click();
+  await expect(body.locator('mark.hl')).toHaveCount(0);
 });

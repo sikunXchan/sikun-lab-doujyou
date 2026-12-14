@@ -4,9 +4,9 @@ import Base from '../../../../layouts/Base.astro';
 import SiteHead from '../../../../components/SiteHead.astro';
 import Overview from '../../../../components/key/Overview.astro';
 import ShareButton from '../../../../components/share/ShareButton.tsx';
-import AiPanel from '../../../../components/ai/AiPanel.tsx';
+import ProblemTextShare from '../../../../components/share/ProblemTextShare.tsx';
 import { groupQuestions, QuestionView } from '../../../../components/key/QuestionView.tsx';
-import { aiInputs, figureSvg, loadProblems, shareTextOf, shortName, withBase, type Problem } from '../../../../lib/problems.ts';
+import { textInputs, figureSvg, loadProblems, shareTextOf, shortName, withBase, type Problem } from '../../../../lib/problems.ts';
 import '../../../../styles/pages.css';
 import '../../../../styles/practice.css';
 import '../../../../styles/result.css';
@@ -18,7 +18,7 @@ export async function getStaticPaths() {
 }
 const { problem } = Astro.props as { problem: Problem };
 const short = shortName(problem);
-const ai = await aiInputs(problem);
+const tx = await textInputs(problem);
 const fig = (f?: string) => (f ? figureSvg(problem.id, f) : undefined);
 ---
 <Base title={`解答・解説 ${short} ${problem.meta.title}（${problem.seriesTitle}）｜しくん道場`} description={problem.meta.lead}>
@@ -31,8 +31,8 @@ const fig = (f?: string) => (f ? figureSvg(problem.id, f) : undefined);
       <a class="btn" href={`${problem.href}result/`}>自分の解答を採点する</a>
       <a class="btn" href={withBase('scoring/')}>採点基準・配点の方針</a>
       <ShareButton client:idle path={problem.href} text={shareTextOf(problem)} label="この問題を共有" />
+      <ProblemTextShare client:idle info={tx.info} bodyText={tx.bodyText} questions={problem.questions} fileName={`${tx.fileName}-answers`} />
     </div>
-    <AiPanel client:idle mode="explain" info={ai.info} bodyText={ai.bodyText} questions={problem.questions} fileName={`${ai.fileName}-解説依頼`} />
     <Overview problem={problem} />
     {groupQuestions(problem.questions).map((g) => (
       <section class="r-group">

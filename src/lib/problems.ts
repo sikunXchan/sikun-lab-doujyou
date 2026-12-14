@@ -1,6 +1,6 @@
 // ビルド時に問題データをまとめて読む（ページから使う）
 import { getCollection, getEntry } from 'astro:content';
-import { mdxToPlain, type PromptInfo } from './aiPrompt.ts';
+import { mdxToPlain, type ProblemInfo } from './shareText.ts';
 import type { Meta, Question, Round, Series } from './schema.ts';
 
 export interface Problem {
@@ -88,13 +88,19 @@ export function figureSvg(problemId: string, file: string): string | undefined {
   return svgs[`/content/series/${problemId}/figures/${file}`];
 }
 
-/** AIへの依頼文に使う情報（問題文はビルド時に文字へ直す） */
-export async function aiInputs(p: Problem): Promise<{ info: PromptInfo; bodyText: string; fileName: string }> {
+/** 問題と解答をテキストで共有するときの材料（問題文はビルド時に文字へ直す） */
+export async function textInputs(p: Problem): Promise<{ info: ProblemInfo; bodyText: string; fileName: string }> {
   const entry = await getEntry('bodies', p.id);
   const bodyText = mdxToPlain(entry?.body ?? '', (src) => figureSvg(p.id, src));
   return {
-    info: { name: `${p.seriesTitle} ${shortName(p)}「${p.meta.title}」`, lead: p.meta.lead, timeLimit: p.meta.timeLimit, totalPoints: p.meta.totalPoints },
+    info: {
+      name: `${p.seriesTitle} ${shortName(p)}「${p.meta.title}」`,
+      lead: p.meta.lead,
+      timeLimit: p.meta.timeLimit,
+      totalPoints: p.meta.totalPoints,
+      url: p.href, // ページでサイトのURLを付けて絶対URLにする
+    },
     bodyText,
-    fileName: `しくん道場-${p.series}-${p.round}-${p.q}`,
+    fileName: `shikun-dojo-${p.series}-${p.round}-${p.q}`, // 日本語のファイル名は端末によって落ちるので英数字
   };
 }

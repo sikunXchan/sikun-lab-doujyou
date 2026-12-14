@@ -1,6 +1,7 @@
 // 演習画面の静的な部分（本文）の動き：
-// 2列の幅の調整，スマホのタブ，本文→設問の移動，文字の大きさ，図の拡大，キーボード表示中の扱い
+// 2列の幅の調整，スマホのタブ，本文→設問の移動，文字の大きさ，図の拡大，キーボード表示中の扱い，マーカー
 import { currentTab, isMobile, jumpToQuestion, setTab, type Tab } from '../../lib/nav.ts';
+import { initMarker } from './marker.ts';
 
 const SPLIT_KEY = 'shienshi-drill:split';
 const SIZE_KEY = 'shienshi-drill:body-size';
@@ -73,6 +74,8 @@ function initRefs() {
     const t = e.target as HTMLElement;
     const ref = t.closest<HTMLElement>('.u, .blank');
     if (!ref || !ref.dataset.to) return;
+    // 文字を選んだ（マーカーを引こうとした）ときは移動しない
+    if (!window.getSelection()?.isCollapsed) return;
     e.preventDefault();
     jumpToQuestion(ref.dataset.to);
   });
@@ -180,3 +183,4 @@ initRefs();
 initFontSize();
 initZoom();
 initKeyboard();
+initMarker();

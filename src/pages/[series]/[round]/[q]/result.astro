@@ -4,7 +4,7 @@ import Base from '../../../../layouts/Base.astro';
 import SiteHead from '../../../../components/SiteHead.astro';
 import Overview from '../../../../components/key/Overview.astro';
 import ResultApp from '../../../../components/result/ResultApp.tsx';
-import { aiInputs, figureSvg, loadProblems, shareTextOf, shortName, withBase, type Problem } from '../../../../lib/problems.ts';
+import { textInputs, figureSvg, loadProblems, shareTextOf, shortName, withBase, type Problem } from '../../../../lib/problems.ts';
 import '../../../../styles/pages.css';
 import '../../../../styles/practice.css';
 import '../../../../styles/result.css';
@@ -20,7 +20,7 @@ for (const q of problem.questions) {
   if (q.explanationFigure) figures[q.explanationFigure] = figureSvg(problem.id, q.explanationFigure) ?? '';
 }
 const short = shortName(problem);
-const ai = await aiInputs(problem);
+const tx = await textInputs(problem);
 ---
 <Base title={`採点 ${short} ${problem.meta.title}（${problem.seriesTitle}）｜しくん道場`}>
   <div class="page result-page">
@@ -36,9 +36,9 @@ const ai = await aiInputs(problem);
       historyHref={withBase('history/')}
       shareName={`${problem.seriesTitle} ${short}「${problem.meta.title}」`}
       shareText={shareTextOf(problem)}
-      aiInfo={ai.info}
-      bodyText={ai.bodyText}
-      fileName={ai.fileName}
+      textInfo={tx.info}
+      bodyText={tx.bodyText}
+      fileName={tx.fileName}
     >
       <Overview problem={problem} />
     </ResultApp>

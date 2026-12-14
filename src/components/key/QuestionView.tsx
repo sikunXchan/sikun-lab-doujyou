@@ -199,7 +199,6 @@ function PartView(props: {
           <h4 class="r-h" id={`rm-${p.key}`}>
             採点
             {grade.auto && grade.mark && <span class="r-tag">自動で判定</span>}
-            {grade.ai && grade.mark && <span class="r-tag">AIの採点</span>}
           </h4>
           <div class="marks" role="group" aria-labelledby={`rm-${p.key}`}>
             {marks.map(([m, name]) => (

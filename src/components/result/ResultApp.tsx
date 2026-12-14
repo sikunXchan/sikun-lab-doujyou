@@ -12,14 +12,13 @@ import {
   summarize,
   type Attempt,
   type Grade,
-  type Mark,
 } from '../../lib/attempt.ts';
-import { partsOf, type Question } from '../../lib/schema.ts';
+import type { Question } from '../../lib/schema.ts';
 import { attemptsFor, getAttempt, putAttempt, requestPersistence } from '../../lib/storage.ts';
 import { fmtPoint, groupQuestions, QuestionView } from '../key/QuestionView.tsx';
 import ShareButton from '../share/ShareButton.tsx';
-import AiPanel from '../ai/AiPanel.tsx';
-import type { PromptInfo } from '../../lib/aiPrompt.ts';
+import ShareTextButton from '../share/ShareTextButton.tsx';
+import { buildProblemText, type ProblemInfo } from '../../lib/shareText.ts';
 
 interface Props {
   problemId: string;
@@ -30,9 +29,9 @@ interface Props {
   historyHref: string;
   shareName: string; // 「セキュリティシナリオ 第1回 問1「…」」
   shareText: string; // 問題を共有するときの文
-  aiInfo: PromptInfo; // AIへの依頼文の見出し
-  bodyText: string; // AIに読ませる問題文
-  fileName: string; // AIへの依頼文を保存するときの名前
+  textInfo: ProblemInfo; // 問題と解答をテキストで共有するときの見出し
+  bodyText: string; // 文字に直した問題文
+  fileName: string; // テキストを保存するときの名前
   children?: ComponentChildren; // 全体の解説・配点表（サーバーで作ったHTML）
 }
 
@@ -78,18 +77,6 @@ export default function ResultApp(props: Props) {
     setA(next);
     window.clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(() => putAttempt(next), 200);
-  };
-
-  const importAi = (marks: Record<string, Mark>) => {
-    if (!a) return;
-    const grades = { ...a.grades };
-    for (const [key, mark] of Object.entries(marks)) {
-      const n = props.questions.flatMap((q) => partsOf(q)).find((p) => p.key === key)?.keyPoints.length ?? 0;
-      grades[key] = { checks: Array(n).fill(mark === 'o'), mark, ai: true };
-    }
-    const next = withGrades(a, grades);
-    setA(next);
-    putAttempt(next);
   };
 
   if (a === undefined) return <p class="muted">読み込み中…</p>;
@@ -170,16 +157,23 @@ export default function ResultApp(props: Props) {
         </nav>
       </section>
 
-      <AiPanel
-        mode="grade"
-        info={props.aiInfo}
-        bodyText={props.bodyText}
-        questions={props.questions}
-        questionIds={a.questionIds}
-        answers={a.answers}
-        fileName={`${props.fileName}-採点依頼`}
-        onImport={importAi}
-      />
+      <div class="r-share">
+        <ShareTextButton
+          label="問題と自分の解答を共有"
+          fileName={`${props.fileName}-mine`}
+          text={() =>
+            buildProblemText({
+              info: { ...props.textInfo, url: props.textInfo.url && new URL(props.textInfo.url, location.origin).href },
+              bodyText: props.bodyText,
+              questions: props.questions,
+              questionIds: a.questionIds,
+              answers: a.answers,
+              marks: Object.fromEntries(Object.entries(a.grades).flatMap(([k, g]) => (g.mark ? [[k, markSymbol(g.mark)]] : []))),
+            })
+          }
+        />
+        <span class="muted small">問題文・自分の解答・解答例・採点基準・解説を1つのテキストにします。AIに貼り付けて質問するときなどに。</span>
+      </div>
 
       {props.children}
 
